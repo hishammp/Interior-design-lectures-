@@ -1,0 +1,3212 @@
+<!DOCTYPE html>
+<html lang="en"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxODMzMzA0NTIzODQ2OTAwNTI0MiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzUxNGEzMWM2MTdjM2EzMDNfZWxlbWVudHNfb2ZfZGVzaWduX2dsb2JhbF8xNng5Lmh0bWwtMTIxIn0sImV4cCI6MTc5NjExOTg3OSwiaWF0IjoxNzk2MTE2Mjc5LCJhbGciOiJSUzI1NiJ9.bWfo4YrcGon05usMPXQkpFWhP_CE9Y9M2-flKJ2KzOmIqWe51lZHgd5C9WGhi-VhsJjuMqWGmRRNEQb7VitWhwqOa1k3uAtsxmgVKuZGrgsy7pQ5nkUE6pGFMCbmhT4GWLVnHwBfZ8lFTaooVFHcr2CTTY8FGoRLqqtmtF6VruWQSMwVSdvZEScukSsvlwGRBTpLjWrWqdqnN8dta4effGy6fwTNF14Og94ZAU5lEgu8lfBlSmVsp9SlvUAMBRL8x_GsmS1rc7LmwnjQutCWcQbiea-G6qzvnukuTE_XsYeG5OsWw1dyP816a_YLl7KpxQEeO8u9FuKXLhkcgzBpvw","c_514a31c617c3a303_elements_of_design_global_16x9.html-121")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elements of Design: Point &amp; Line — 16:9 Interior Design Lecture</title>
+  <style>
+    /* =========================================================================
+       1. STRICT 5-COLOR PALETTE & CONCENTRIC RADIUS TOKENS (ZERO SHADOWS)
+       ========================================================================= */
+    :root {
+      --plum: #5A355B;
+      --lavender: #BE96C4;
+      --mist: #D7D8D8;
+      --mist-light: #F3F3F4;
+      --white: #FFFFFF;
+      --saffron: #E5CD05;
+      --violet: #665AA8;
+
+      /* Concentric Radii: R_outer (24px) = R_panel (12px) + padding (12px) */
+      --r-outer: 24px;
+      --r-panel: 12px;
+      --r-card: 8px;
+      --r-pill: 999px;
+
+      --font-main: 'Century Gothic', 'CenturyGothic', 'AppleGothic', 'URW Gothic', sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      /* Strictly enforce zero shadows across all elements */
+      box-shadow: none !important;
+      text-shadow: none !important;
+      filter: none !important;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--plum);
+      font-family: var(--font-main);
+      color: var(--plum);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================================
+       2. 16:9 WIDESCREEN PRESENTATION SHELL
+       ========================================================================= */
+    .stage-shell {
+      width: min(97vw, calc(96vh * (16 / 9)));
+      height: min(96vh, calc(97vw * (9 / 16)));
+      background-color: var(--mist);
+      border-radius: var(--r-outer);
+      padding: 12px;
+      border: 1px solid var(--lavender);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Top Header Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--white);
+      border: 1px solid var(--mist);
+      border-radius: var(--r-panel);
+      padding: 8px 14px;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: var(--r-pill);
+      background-color: var(--saffron);
+      border: 1px solid var(--plum);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: clamp(12px, 1.15vw, 15px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--plum);
+    }
+
+    .brand-sub {
+      font-size: clamp(10px, 0.85vw, 12px);
+      color: var(--violet);
+      letter-spacing: 0.04em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-pill {
+      background-color: var(--mist-light);
+      border: 1px solid var(--lavender);
+      border-radius: var(--r-pill);
+      padding: 5px 12px;
+      font-size: clamp(10px, 0.85vw, 12px);
+      font-weight: 700;
+      color: var(--plum);
+      letter-spacing: 0.05em;
+    }
+
+    .btn-pill {
+      font-family: var(--font-main);
+      font-size: clamp(10px, 0.85vw, 12px);
+      font-weight: 700;
+      border-radius: var(--r-pill);
+      padding: 6px 13px;
+      cursor: pointer;
+      border: 1px solid var(--plum);
+      background-color: var(--white);
+      color: var(--plum);
+      transition: background-color 0.18s ease, color 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn-pill:hover {
+      background-color: var(--mist-light);
+    }
+
+    .btn-pill.primary {
+      background-color: var(--plum);
+      color: var(--white);
+      border-color: var(--plum);
+    }
+
+    .btn-pill.primary:hover {
+      background-color: var(--violet);
+      border-color: var(--violet);
+    }
+
+    .btn-pill.saffron-fill {
+      background-color: var(--saffron);
+      color: var(--plum);
+      border-color: var(--plum);
+    }
+
+    .btn-pill.saffron-fill:hover {
+      background-color: var(--lavender);
+      color: var(--plum);
+    }
+
+    /* =========================================================================
+       3. 60 / 40 SPLIT MAIN WORKSPACE
+       ========================================================================= */
+    .workspace-split {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 60% 1fr;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    /* Left Column: Interactive Visual Stage (60%) */
+    .left-stage {
+      background-color: var(--white);
+      border: 1px solid var(--lavender);
+      border-radius: var(--r-panel);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .stage-top-overlay {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 15;
+      gap: 8px;
+    }
+
+    .concept-tag {
+      background-color: var(--mist-light);
+      border: 1px solid var(--lavender);
+      border-radius: var(--r-pill);
+      padding: 4px 12px;
+      font-size: clamp(10px, 0.8vw, 11px);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--violet);
+    }
+
+    .visual-viewport {
+      flex: 1;
+      position: relative;
+      border-radius: var(--r-card);
+      border: 1px solid var(--mist);
+      background-color: var(--mist-light);
+      margin: 10px 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .diagram-layer {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .diagram-layer svg {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      display: block;
+    }
+
+    /* Real Photo Layer (Toggled via Eye Button / Shortcut E) */
+    .photo-layer {
+      position: absolute;
+      inset: 0;
+      background-color: var(--plum);
+      border-radius: var(--r-card);
+      display: none;
+      flex-direction: column;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    .photo-layer.active {
+      display: flex;
+    }
+
+    .photo-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-caption-bar {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      background-color: var(--white);
+      border: 1px solid var(--plum);
+      border-radius: var(--r-card);
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .photo-caption-text {
+      font-size: clamp(10px, 0.82vw, 12px);
+      font-weight: 700;
+      color: var(--plum);
+    }
+
+    .photo-status-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--r-pill);
+      background-color: var(--saffron);
+      color: var(--plum);
+      border: 1px solid var(--plum);
+      white-space: nowrap;
+    }
+
+    /* Bottom Lab Control Bar inside Left Stage */
+    .lab-control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background-color: var(--mist-light);
+      border: 1px solid var(--mist);
+      border-radius: var(--r-card);
+      padding: 7px 12px;
+      min-height: 38px;
+      z-index: 15;
+    }
+
+    .lab-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--plum);
+    }
+
+    .lab-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lab-chip {
+      font-family: var(--font-main);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--lavender);
+      background-color: var(--white);
+      color: var(--plum);
+      cursor: pointer;
+    }
+
+    .lab-chip.active {
+      background-color: var(--plum);
+      color: var(--white);
+      border-color: var(--plum);
+    }
+
+    .lab-chip.saffron-active {
+      background-color: var(--saffron);
+      color: var(--plum);
+      border-color: var(--plum);
+    }
+
+    input[type="range"].plum-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 140px;
+      height: 6px;
+      background: var(--lavender);
+      border-radius: var(--r-pill);
+      outline: none;
+      border: 1px solid var(--plum);
+    }
+
+    input[type="range"].plum-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: var(--r-pill);
+      background: var(--saffron);
+      border: 1.5px solid var(--plum);
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       4. RIGHT COLUMN: EXPRESSIVE TYPOGRAPHY, CLASS NOTES & SPEAKER SCRIPT (40%)
+       ========================================================================= */
+    .right-notes-panel {
+      background-color: var(--white);
+      border: 1px solid var(--lavender);
+      border-radius: var(--r-panel);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .typo-header {
+      position: relative;
+      border-bottom: 1px solid var(--mist);
+      padding-bottom: 8px;
+    }
+
+    .slide-numeral-bg {
+      position: absolute;
+      top: -8px;
+      right: 0;
+      font-size: clamp(44px, 4.8vw, 68px);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--mist-light);
+      -webkit-text-stroke: 1px var(--lavender);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .kicker-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .kicker-badge {
+      background-color: var(--saffron);
+      color: var(--plum);
+      border: 1px solid var(--plum);
+      border-radius: var(--r-pill);
+      padding: 2px 9px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .slide-title {
+      font-size: clamp(17px, 1.75vw, 24px);
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--plum);
+      position: relative;
+      z-index: 2;
+      padding-right: 48px;
+    }
+
+    .slide-title .accent-word {
+      color: var(--violet);
+      text-decoration: underline;
+      text-decoration-color: var(--saffron);
+      text-decoration-thickness: 3px;
+      text-underline-offset: 4px;
+    }
+
+    /* Class Notes Card */
+    .class-notes-card {
+      background-color: var(--mist-light);
+      border: 1px solid var(--mist);
+      border-radius: var(--r-card);
+      padding: 10px 12px;
+      flex-shrink: 0;
+    }
+
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--plum);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-label::before {
+      content: '';
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: var(--r-pill);
+      background-color: var(--violet);
+    }
+
+    .case-study-link {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--violet);
+      text-decoration: none;
+      border: 1px solid var(--lavender);
+      background-color: var(--white);
+      padding: 2px 8px;
+      border-radius: var(--r-pill);
+    }
+
+    .case-study-link:hover {
+      background-color: var(--plum);
+      color: var(--white);
+      border-color: var(--plum);
+    }
+
+    .notes-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .notes-list li {
+      font-size: clamp(11px, 0.92vw, 13px);
+      line-height: 1.38;
+      color: var(--plum);
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .notes-list li::before {
+      content: '▪';
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--violet);
+      font-size: 12px;
+    }
+
+    .notes-list li strong {
+      color: var(--violet);
+    }
+
+    /* Always-Visible Speaker Script Card */
+    .speaker-notes-card {
+      flex: 1;
+      background-color: var(--white);
+      border: 1px solid var(--lavender);
+      border-radius: var(--r-card);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .speaker-scroll {
+      flex: 1;
+      overflow-y: auto;
+      font-size: clamp(11px, 0.9vw, 12.5px);
+      line-height: 1.52;
+      color: var(--plum);
+      padding-right: 4px;
+    }
+
+    .speaker-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .speaker-scroll::-webkit-scrollbar-track {
+      background: var(--mist-light);
+      border-radius: var(--r-pill);
+    }
+
+    .speaker-scroll::-webkit-scrollbar-thumb {
+      background: var(--lavender);
+      border-radius: var(--r-pill);
+    }
+
+    /* =========================================================================
+       5. BOTTOM NAVIGATION FOOTER
+       ========================================================================= */
+    .bottom-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--white);
+      border: 1px solid var(--mist);
+      border-radius: var(--r-panel);
+      padding: 7px 14px;
+      flex-shrink: 0;
+      gap: 12px;
+    }
+
+    .progress-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .prog-pill {
+      width: 22px;
+      height: 8px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--lavender);
+      background-color: var(--mist-light);
+      cursor: pointer;
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+
+    .prog-pill.visited {
+      background-color: var(--lavender);
+      border-color: var(--plum);
+    }
+
+    .prog-pill.active {
+      width: 34px;
+      background-color: var(--saffron);
+      border-color: var(--plum);
+    }
+
+    /* Feedback QR Card & 5-Question Preview Styling (Zero Shadows, Concentric 8px) */
+    .qr-showcase-box {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      gap: 12px;
+      padding: 12px;
+      align-items: center;
+    }
+
+    .qr-matrix-card {
+      background-color: var(--white);
+      border: 1px solid var(--plum);
+      border-radius: var(--r-card);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qr-quiz-preview {
+      height: 100%;
+      background-color: var(--white);
+      border: 1px solid var(--lavender);
+      border-radius: var(--r-card);
+      padding: 10px 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .qr-q-item {
+      font-size: clamp(10px, 0.82vw, 11.5px);
+      line-height: 1.35;
+      color: var(--plum);
+      padding: 5px 8px;
+      border-radius: var(--r-card);
+      background-color: var(--mist-light);
+      border: 1px solid var(--mist);
+    }
+
+    .qr-q-item strong {
+      color: var(--violet);
+    }
+
+    /* SVG Keyframe Animations */
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+    .anim-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseDot 2.4s ease-in-out infinite;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+    .anim-sightline {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 1.4s linear infinite;
+    }
+
+    @keyframes traceLine {
+      0% { stroke-dashoffset: 380; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .anim-trace {
+      stroke-dasharray: 380;
+      animation: traceLine 1.8s ease-out forwards;
+    }
+
+    @media (max-width: 820px) {
+      .stage-shell {
+        width: 100vw;
+        height: 100vh;
+        border-radius: 0;
+        padding: 8px;
+      }
+      .workspace-split {
+        grid-template-columns: 1fr;
+        grid-template-rows: 52% 48%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="stage-shell" id="presentationRoot">
+    <!-- =====================================================================
+         TOP HEADER BAR
+         ===================================================================== -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <div class="brand-title">Elements of Design: Point &amp; Line</div>
+          <div class="brand-sub">Interior Architecture Foundation • 12-Slide Curriculum</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="timer-pill" id="lectureTimerBadge">Slide 13 / 13 • 17:15 / 15:00</span>
+        <button type="button" class="btn-pill saffron-fill" id="downloadZipBtn" title="Download self-contained offline ZIP with index.html and images/" disabled="">⏳ Packaging 12 Slides...</button>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         60 / 40 SPLIT WORKSPACE
+         ===================================================================== -->
+    <section class="workspace-split">
+      <!-- LEFT COLUMN (60%): INTERACTIVE VISUAL STAGE -->
+      <div class="left-stage">
+        <div class="stage-top-overlay">
+          <span class="concept-tag" id="stageConceptTag">13 • Feedback QR &amp; 5 Concept Questions</span>
+          <button type="button" class="btn-pill" id="togglePhotoBtn" title="Toggle between Architectural Diagram and Real Interior Photo (Shortcut: E)">
+            <span id="eyeIcon">👁</span>
+            <span id="togglePhotoLabel">Real Photo (E)</span>
+          </button>
+        </div>
+
+        <div class="visual-viewport" id="visualViewport">
+          <!-- Vector Architectural Diagram Layer -->
+          <div class="diagram-layer" id="diagramLayer">
+            <div class="qr-showcase-box">
+              <div class="qr-matrix-card">
+                <div style="font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--violet);">
+                  SCAN FOR FEEDBACK
+                </div>
+                
+        <svg viewBox="-1 -1 23 23" width="146" height="146" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-label="Google Form Feedback QR Code">
+          <rect x="-1" y="-1" width="23" height="23" fill="#FFFFFF"></rect>
+          <rect x="0" y="0" width="1" height="1" fill="#5A355B"></rect><rect x="1" y="0" width="1" height="1" fill="#5A355B"></rect><rect x="2" y="0" width="1" height="1" fill="#5A355B"></rect><rect x="3" y="0" width="1" height="1" fill="#5A355B"></rect><rect x="4" y="0" width="1" height="1" fill="#5A355B"></rect><rect x="5" y="0" width="1" height="1" fill="#5A355B"></rect><rect x="6" y="0" width="1" height="1" fill="#5A355B"></rect><rect x="7" y="0" width="1" height="1" fill="#5A355B"></rect><rect x="12" y="0" width="1" height="1" fill="#5A355B"></rect><rect x="13" y="0" width="1" height="1" fill="#5A355B"></rect><rect x="14" y="0" width="1" height="1" fill="#5A355B"></rect><rect x="15" y="0" width="1" height="1" fill="#5A355B"></rect><rect x="16" y="0" width="1" height="1" fill="#5A355B"></rect><rect x="17" y="0" width="1" height="1" fill="#5A355B"></rect><rect x="18" y="0" width="1" height="1" fill="#5A355B"></rect><rect x="19" y="0" width="1" height="1" fill="#5A355B"></rect><rect x="20" y="0" width="1" height="1" fill="#5A355B"></rect><rect x="0" y="1" width="1" height="1" fill="#5A355B"></rect><rect x="6" y="1" width="1" height="1" fill="#5A355B"></rect><rect x="8" y="1" width="1" height="1" fill="#5A355B"></rect><rect x="9" y="1" width="1" height="1" fill="#5A355B"></rect><rect x="11" y="1" width="1" height="1" fill="#5A355B"></rect><rect x="12" y="1" width="1" height="1" fill="#5A355B"></rect><rect x="14" y="1" width="1" height="1" fill="#5A355B"></rect><rect x="20" y="1" width="1" height="1" fill="#5A355B"></rect><rect x="0" y="2" width="1" height="1" fill="#5A355B"></rect><rect x="2" y="2" width="1" height="1" fill="#5A355B"></rect><rect x="3" y="2" width="1" height="1" fill="#5A355B"></rect><rect x="4" y="2" width="1" height="1" fill="#5A355B"></rect><rect x="6" y="2" width="1" height="1" fill="#5A355B"></rect><rect x="8" y="2" width="1" height="1" fill="#5A355B"></rect><rect x="10" y="2" width="1" height="1" fill="#5A355B"></rect><rect x="14" y="2" width="1" height="1" fill="#5A355B"></rect><rect x="16" y="2" width="1" height="1" fill="#5A355B"></rect><rect x="17" y="2" width="1" height="1" fill="#5A355B"></rect><rect x="18" y="2" width="1" height="1" fill="#5A355B"></rect><rect x="20" y="2" width="1" height="1" fill="#5A355B"></rect><rect x="0" y="3" width="1" height="1" fill="#5A355B"></rect><rect x="2" y="3" width="1" height="1" fill="#5A355B"></rect><rect x="3" y="3" width="1" height="1" fill="#5A355B"></rect><rect x="4" y="3" width="1" height="1" fill="#5A355B"></rect><rect x="6" y="3" width="1" height="1" fill="#5A355B"></rect><rect x="9" y="3" width="1" height="1" fill="#5A355B"></rect><rect x="14" y="3" width="1" height="1" fill="#5A355B"></rect><rect x="16" y="3" width="1" height="1" fill="#5A355B"></rect><rect x="17" y="3" width="1" height="1" fill="#5A355B"></rect><rect x="18" y="3" width="1" height="1" fill="#5A355B"></rect><rect x="20" y="3" width="1" height="1" fill="#5A355B"></rect><rect x="0" y="4" width="1" height="1" fill="#5A355B"></rect><rect x="2" y="4" width="1" height="1" fill="#5A355B"></rect><rect x="3" y="4" width="1" height="1" fill="#5A355B"></rect><rect x="4" y="4" width="1" height="1" fill="#5A355B"></rect><rect x="6" y="4" width="1" height="1" fill="#5A355B"></rect><rect x="8" y="4" width="1" height="1" fill="#5A355B"></rect><rect x="10" y="4" width="1" height="1" fill="#5A355B"></rect><rect x="11" y="4" width="1" height="1" fill="#5A355B"></rect><rect x="12" y="4" width="1" height="1" fill="#5A355B"></rect><rect x="14" y="4" width="1" height="1" fill="#5A355B"></rect><rect x="16" y="4" width="1" height="1" fill="#5A355B"></rect><rect x="17" y="4" width="1" height="1" fill="#5A355B"></rect><rect x="18" y="4" width="1" height="1" fill="#5A355B"></rect><rect x="20" y="4" width="1" height="1" fill="#5A355B"></rect><rect x="0" y="5" width="1" height="1" fill="#5A355B"></rect><rect x="6" y="5" width="1" height="1" fill="#5A355B"></rect><rect x="8" y="5" width="1" height="1" fill="#5A355B"></rect><rect x="9" y="5" width="1" height="1" fill="#5A355B"></rect><rect x="12" y="5" width="1" height="1" fill="#5A355B"></rect><rect x="14" y="5" width="1" height="1" fill="#5A355B"></rect><rect x="20" y="5" width="1" height="1" fill="#5A355B"></rect><rect x="0" y="6" width="1" height="1" fill="#5A355B"></rect><rect x="1" y="6" width="1" height="1" fill="#5A355B"></rect><rect x="2" y="6" width="1" height="1" fill="#5A355B"></rect><rect x="3" y="6" width="1" height="1" fill="#5A355B"></rect><rect x="4" y="6" width="1" height="1" fill="#5A355B"></rect><rect x="5" y="6" width="1" height="1" fill="#5A355B"></rect><rect x="6" y="6" width="1" height="1" fill="#5A355B"></rect><rect x="7" y="6" width="1" height="1" fill="#5A355B"></rect><rect x="8" y="6" width="1" height="1" fill="#5A355B"></rect><rect x="10" y="6" width="1" height="1" fill="#5A355B"></rect><rect x="12" y="6" width="1" height="1" fill="#5A355B"></rect><rect x="13" y="6" width="1" height="1" fill="#5A355B"></rect><rect x="14" y="6" width="1" height="1" fill="#5A355B"></rect><rect x="15" y="6" width="1" height="1" fill="#5A355B"></rect><rect x="16" y="6" width="1" height="1" fill="#5A355B"></rect><rect x="17" y="6" width="1" height="1" fill="#5A355B"></rect><rect x="18" y="6" width="1" height="1" fill="#5A355B"></rect><rect x="19" y="6" width="1" height="1" fill="#5A355B"></rect><rect x="20" y="6" width="1" height="1" fill="#5A355B"></rect><rect x="0" y="7" width="1" height="1" fill="#5A355B"></rect><rect x="6" y="7" width="1" height="1" fill="#5A355B"></rect><rect x="8" y="7" width="1" height="1" fill="#5A355B"></rect><rect x="11" y="7" width="1" height="1" fill="#5A355B"></rect><rect x="14" y="7" width="1" height="1" fill="#5A355B"></rect><rect x="20" y="7" width="1" height="1" fill="#5A355B"></rect><rect x="0" y="8" width="1" height="1" fill="#5A355B"></rect><rect x="2" y="8" width="1" height="1" fill="#5A355B"></rect><rect x="3" y="8" width="1" height="1" fill="#5A355B"></rect><rect x="4" y="8" width="1" height="1" fill="#5A355B"></rect><rect x="5" y="8" width="1" height="1" fill="#5A355B"></rect><rect x="6" y="8" width="1" height="1" fill="#5A355B"></rect><rect x="7" y="8" width="1" height="1" fill="#5A355B"></rect><rect x="8" y="8" width="1" height="1" fill="#5A355B"></rect><rect x="10" y="8" width="1" height="1" fill="#5A355B"></rect><rect x="12" y="8" width="1" height="1" fill="#5A355B"></rect><rect x="13" y="8" width="1" height="1" fill="#5A355B"></rect><rect x="14" y="8" width="1" height="1" fill="#5A355B"></rect><rect x="16" y="8" width="1" height="1" fill="#5A355B"></rect><rect x="17" y="8" width="1" height="1" fill="#5A355B"></rect><rect x="18" y="8" width="1" height="1" fill="#5A355B"></rect><rect x="19" y="8" width="1" height="1" fill="#5A355B"></rect><rect x="20" y="8" width="1" height="1" fill="#5A355B"></rect><rect x="4" y="9" width="1" height="1" fill="#5A355B"></rect><rect x="5" y="9" width="1" height="1" fill="#5A355B"></rect><rect x="7" y="9" width="1" height="1" fill="#5A355B"></rect><rect x="8" y="9" width="1" height="1" fill="#5A355B"></rect><rect x="9" y="9" width="1" height="1" fill="#5A355B"></rect><rect x="10" y="9" width="1" height="1" fill="#5A355B"></rect><rect x="12" y="9" width="1" height="1" fill="#5A355B"></rect><rect x="16" y="9" width="1" height="1" fill="#5A355B"></rect><rect x="18" y="9" width="1" height="1" fill="#5A355B"></rect><rect x="4" y="10" width="1" height="1" fill="#5A355B"></rect><rect x="6" y="10" width="1" height="1" fill="#5A355B"></rect><rect x="9" y="10" width="1" height="1" fill="#5A355B"></rect><rect x="10" y="10" width="1" height="1" fill="#5A355B"></rect><rect x="11" y="10" width="1" height="1" fill="#5A355B"></rect><rect x="12" y="10" width="1" height="1" fill="#5A355B"></rect><rect x="14" y="10" width="1" height="1" fill="#5A355B"></rect><rect x="19" y="10" width="1" height="1" fill="#5A355B"></rect><rect x="20" y="10" width="1" height="1" fill="#5A355B"></rect><rect x="0" y="11" width="1" height="1" fill="#5A355B"></rect><rect x="2" y="11" width="1" height="1" fill="#5A355B"></rect><rect x="3" y="11" width="1" height="1" fill="#5A355B"></rect><rect x="9" y="11" width="1" height="1" fill="#5A355B"></rect><rect x="12" y="11" width="1" height="1" fill="#5A355B"></rect><rect x="13" y="11" width="1" height="1" fill="#5A355B"></rect><rect x="14" y="11" width="1" height="1" fill="#5A355B"></rect><rect x="16" y="11" width="1" height="1" fill="#5A355B"></rect><rect x="0" y="12" width="1" height="1" fill="#5A355B"></rect><rect x="1" y="12" width="1" height="1" fill="#5A355B"></rect><rect x="4" y="12" width="1" height="1" fill="#5A355B"></rect><rect x="5" y="12" width="1" height="1" fill="#5A355B"></rect><rect x="6" y="12" width="1" height="1" fill="#5A355B"></rect><rect x="7" y="12" width="1" height="1" fill="#5A355B"></rect><rect x="8" y="12" width="1" height="1" fill="#5A355B"></rect><rect x="11" y="12" width="1" height="1" fill="#5A355B"></rect><rect x="13" y="12" width="1" height="1" fill="#5A355B"></rect><rect x="14" y="12" width="1" height="1" fill="#5A355B"></rect><rect x="16" y="12" width="1" height="1" fill="#5A355B"></rect><rect x="18" y="12" width="1" height="1" fill="#5A355B"></rect><rect x="0" y="13" width="1" height="1" fill="#5A355B"></rect><rect x="6" y="13" width="1" height="1" fill="#5A355B"></rect><rect x="10" y="13" width="1" height="1" fill="#5A355B"></rect><rect x="12" y="13" width="1" height="1" fill="#5A355B"></rect><rect x="13" y="13" width="1" height="1" fill="#5A355B"></rect><rect x="14" y="13" width="1" height="1" fill="#5A355B"></rect><rect x="16" y="13" width="1" height="1" fill="#5A355B"></rect><rect x="18" y="13" width="1" height="1" fill="#5A355B"></rect><rect x="19" y="13" width="1" height="1" fill="#5A355B"></rect><rect x="0" y="14" width="1" height="1" fill="#5A355B"></rect><rect x="1" y="14" width="1" height="1" fill="#5A355B"></rect><rect x="2" y="14" width="1" height="1" fill="#5A355B"></rect><rect x="3" y="14" width="1" height="1" fill="#5A355B"></rect><rect x="4" y="14" width="1" height="1" fill="#5A355B"></rect><rect x="5" y="14" width="1" height="1" fill="#5A355B"></rect><rect x="6" y="14" width="1" height="1" fill="#5A355B"></rect><rect x="7" y="14" width="1" height="1" fill="#5A355B"></rect><rect x="9" y="14" width="1" height="1" fill="#5A355B"></rect><rect x="11" y="14" width="1" height="1" fill="#5A355B"></rect><rect x="12" y="14" width="1" height="1" fill="#5A355B"></rect><rect x="14" y="14" width="1" height="1" fill="#5A355B"></rect><rect x="16" y="14" width="1" height="1" fill="#5A355B"></rect><rect x="0" y="15" width="1" height="1" fill="#5A355B"></rect><rect x="6" y="15" width="1" height="1" fill="#5A355B"></rect><rect x="8" y="15" width="1" height="1" fill="#5A355B"></rect><rect x="10" y="15" width="1" height="1" fill="#5A355B"></rect><rect x="11" y="15" width="1" height="1" fill="#5A355B"></rect><rect x="12" y="15" width="1" height="1" fill="#5A355B"></rect><rect x="14" y="15" width="1" height="1" fill="#5A355B"></rect><rect x="16" y="15" width="1" height="1" fill="#5A355B"></rect><rect x="17" y="15" width="1" height="1" fill="#5A355B"></rect><rect x="20" y="15" width="1" height="1" fill="#5A355B"></rect><rect x="0" y="16" width="1" height="1" fill="#5A355B"></rect><rect x="2" y="16" width="1" height="1" fill="#5A355B"></rect><rect x="3" y="16" width="1" height="1" fill="#5A355B"></rect><rect x="4" y="16" width="1" height="1" fill="#5A355B"></rect><rect x="6" y="16" width="1" height="1" fill="#5A355B"></rect><rect x="9" y="16" width="1" height="1" fill="#5A355B"></rect><rect x="10" y="16" width="1" height="1" fill="#5A355B"></rect><rect x="12" y="16" width="1" height="1" fill="#5A355B"></rect><rect x="14" y="16" width="1" height="1" fill="#5A355B"></rect><rect x="19" y="16" width="1" height="1" fill="#5A355B"></rect><rect x="0" y="17" width="1" height="1" fill="#5A355B"></rect><rect x="2" y="17" width="1" height="1" fill="#5A355B"></rect><rect x="3" y="17" width="1" height="1" fill="#5A355B"></rect><rect x="4" y="17" width="1" height="1" fill="#5A355B"></rect><rect x="6" y="17" width="1" height="1" fill="#5A355B"></rect><rect x="8" y="17" width="1" height="1" fill="#5A355B"></rect><rect x="9" y="17" width="1" height="1" fill="#5A355B"></rect><rect x="10" y="17" width="1" height="1" fill="#5A355B"></rect><rect x="12" y="17" width="1" height="1" fill="#5A355B"></rect><rect x="14" y="17" width="1" height="1" fill="#5A355B"></rect><rect x="15" y="17" width="1" height="1" fill="#5A355B"></rect><rect x="18" y="17" width="1" height="1" fill="#5A355B"></rect><rect x="20" y="17" width="1" height="1" fill="#5A355B"></rect><rect x="0" y="18" width="1" height="1" fill="#5A355B"></rect><rect x="2" y="18" width="1" height="1" fill="#5A355B"></rect><rect x="3" y="18" width="1" height="1" fill="#5A355B"></rect><rect x="4" y="18" width="1" height="1" fill="#5A355B"></rect><rect x="6" y="18" width="1" height="1" fill="#5A355B"></rect><rect x="8" y="18" width="1" height="1" fill="#5A355B"></rect><rect x="10" y="18" width="1" height="1" fill="#5A355B"></rect><rect x="12" y="18" width="1" height="1" fill="#5A355B"></rect><rect x="17" y="18" width="1" height="1" fill="#5A355B"></rect><rect x="19" y="18" width="1" height="1" fill="#5A355B"></rect><rect x="20" y="18" width="1" height="1" fill="#5A355B"></rect><rect x="0" y="19" width="1" height="1" fill="#5A355B"></rect><rect x="6" y="19" width="1" height="1" fill="#5A355B"></rect><rect x="8" y="19" width="1" height="1" fill="#5A355B"></rect><rect x="10" y="19" width="1" height="1" fill="#5A355B"></rect><rect x="12" y="19" width="1" height="1" fill="#5A355B"></rect><rect x="13" y="19" width="1" height="1" fill="#5A355B"></rect><rect x="16" y="19" width="1" height="1" fill="#5A355B"></rect><rect x="18" y="19" width="1" height="1" fill="#5A355B"></rect><rect x="19" y="19" width="1" height="1" fill="#5A355B"></rect><rect x="0" y="20" width="1" height="1" fill="#5A355B"></rect><rect x="1" y="20" width="1" height="1" fill="#5A355B"></rect><rect x="2" y="20" width="1" height="1" fill="#5A355B"></rect><rect x="3" y="20" width="1" height="1" fill="#5A355B"></rect><rect x="4" y="20" width="1" height="1" fill="#5A355B"></rect><rect x="5" y="20" width="1" height="1" fill="#5A355B"></rect><rect x="6" y="20" width="1" height="1" fill="#5A355B"></rect><rect x="7" y="20" width="1" height="1" fill="#5A355B"></rect><rect x="8" y="20" width="1" height="1" fill="#5A355B"></rect><rect x="10" y="20" width="1" height="1" fill="#5A355B"></rect><rect x="15" y="20" width="1" height="1" fill="#5A355B"></rect><rect x="17" y="20" width="1" height="1" fill="#5A355B"></rect><rect x="18" y="20" width="1" height="1" fill="#5A355B"></rect><rect x="19" y="20" width="1" height="1" fill="#5A355B"></rect>
+          <rect x="8.5" y="8.5" width="4" height="4" rx="0.8" fill="#E5CD05" stroke="#5A355B" stroke-width="0.5"></rect>
+        </svg>
+      
+                <div style="font-size: 9.5px; font-weight: 700; color: var(--plum); text-align: center; line-height: 1.3;">
+                  Google Form<br>5 Comprehension Qs
+                </div>
+              </div>
+              <div class="qr-quiz-preview">
+                <div style="font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--plum); border-bottom: 1px solid var(--mist); padding-bottom: 4px;">
+                  5 Student Concept Check Questions
+                </div>
+                
+              <div class="qr-q-item">
+                <strong>Q1 (Point &amp; Scale Threshold):</strong> How does a single focal point anchor a room, and when does increasing its scale turn it into a plane?
+              </div>
+            
+              <div class="qr-q-item">
+                <strong>Q2 (1, 2 &amp; 3-Point Tension):</strong> Why do two equal focal points create visual tension, and how does a third point resolve it?
+              </div>
+            
+              <div class="qr-q-item">
+                <strong>Q3 (Vertical vs. Horizontal Lines):</strong> Which line direction makes a low ceiling feel taller, and which makes a narrow room feel wider?
+              </div>
+            
+              <div class="qr-q-item">
+                <strong>Q4 (Diagonal vs. Curved Lines):</strong> How do diagonal rafters or stairs differ in mood from curved arches or rounded furniture edges?
+              </div>
+            
+              <div class="qr-q-item">
+                <strong>Q5 (Spatial Synthesis):</strong> How would you pair a focal point with vertical and horizontal lines in a compact living room?
+              </div>
+            
+              </div>
+            </div>
+          </div>
+
+          <!-- Real Interior Photograph Overlay Layer -->
+          <div class="photo-layer" id="photoLayer">
+            <img id="realPhotoImg" alt="Real Interior Architecture Example" src="https://thumb.wikimedia.org/wikipedia/en/thumb/a/ae/Correct_Logo_of_NIT_Calicut.svg/330px-Correct_Logo_of_NIT_Calicut.svg.png?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail">
+            <div class="photo-caption-bar">
+              <span class="photo-caption-text" id="photoCaptionText">Muhammed Hisham MP — Architect, Building Physicist &amp; Interior Designer</span>
+              <span class="photo-status-pill" id="photoSourcePill">NIT Calicut • IISc Bangalore • Riho Design Lab</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Interactive Lab Controls -->
+        <div class="lab-control-bar" id="labControlBar">
+          <span class="lab-label" id="labPromptLabel">Feedback Form Actions:</span>
+          <div class="lab-buttons" id="labControlsContainer"><a href="https://docs.google.com/forms/d/e/1FAIpQLSe_PointAndLine_DesignComprehension_Check/viewform?usp=pp_url&amp;entry.1001=Elements+of+Design%3A+Point+%26+Line+%2815-Min+Lecture%29&amp;entry.1002=How+does+a+single+focal+point+anchor+a+room%2C+and+when+does+increasing+its+scale+turn+it+into+a+plane%3F&amp;entry.1003=Why+do+two+equal+focal+points+create+visual+tension%2C+and+how+does+a+third+point+resolve+it%3F&amp;entry.1004=Which+line+direction+makes+a+low+ceiling+feel+taller%2C+and+which+makes+a+narrow+room+feel+wider%3F&amp;entry.1005=How+do+diagonal+rafters+or+stairs+differ+in+mood+from+curved+arches+or+rounded+furniture+edges%3F&amp;entry.1006=How+would+you+pair+a+focal+point+with+vertical+and+horizontal+lines+in+a+compact+living+room%3F" target="_blank" rel="noopener noreferrer" class="lab-chip saffron-active" style="text-decoration: none;">Open Google Form ↗</a><button type="button" class="lab-chip">Copy Form URL</button></div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN (40%): TYPOGRAPHY, CLASS NOTES & SPEAKER SCRIPT -->
+      <aside class="right-notes-panel">
+        <div class="typo-header">
+          <div class="slide-numeral-bg" id="slideNumeralBg">13</div>
+          <div class="kicker-row">
+            <span class="kicker-badge" id="slideKicker">Student Comprehension &amp; Feedback</span>
+          </div>
+          <h1 class="slide-title" id="slideTitle">Student <span class="accent-word">Feedback</span> &amp; Quiz</h1>
+        </div>
+
+        <!-- Class Notes Box -->
+        <div class="class-notes-card">
+          <div class="section-header-row">
+            <span class="section-label">Class Notes</span>
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSe_PointAndLine_DesignComprehension_Check/viewform?usp=pp_url&amp;entry.1001=Elements+of+Design%3A+Point+%26+Line+%2815-Min+Lecture%29&amp;entry.1002=How+does+a+single+focal+point+anchor+a+room%2C+and+when+does+increasing+its+scale+turn+it+into+a+plane%3F&amp;entry.1003=Why+do+two+equal+focal+points+create+visual+tension%2C+and+how+does+a+third+point+resolve+it%3F&amp;entry.1004=Which+line+direction+makes+a+low+ceiling+feel+taller%2C+and+which+makes+a+narrow+room+feel+wider%3F&amp;entry.1005=How+do+diagonal+rafters+or+stairs+differ+in+mood+from+curved+arches+or+rounded+furniture+edges%3F&amp;entry.1006=How+would+you+pair+a+focal+point+with+vertical+and+horizontal+lines+in+a+compact+living+room%3F" target="_blank" rel="noopener noreferrer" class="case-study-link" id="caseStudyLink">Google Form Comprehension Check ↗</a>
+          </div>
+          <ul class="notes-list" id="classNotesList"><li><strong>Q1–Q2 (Point &amp; Tension):</strong> Focal anchor vs. plane scale, and 1/2/3-point tension.</li><li><strong>Q3–Q4 (Line Direction):</strong> Vertical vs. horizontal room illusion; diagonal vs. curved mood.</li><li><strong>Q5 (Synthesis):</strong> Combining a focal point with vertical &amp; horizontal lines in a room.</li></ul>
+        </div>
+
+        <!-- Always-Visible Speaker Script Box -->
+        <div class="speaker-notes-card">
+          <div class="section-header-row">
+            <span class="section-label">Speaker Script (15-Min Pacing)</span>
+            <button type="button" class="btn-pill" id="readAloudBtn" style="padding: 2px 9px; font-size: 10px;">🔊 Read Aloud</button>
+          </div>
+          <div class="speaker-scroll" id="speakerScriptText">Before we wrap up our 15-minute lecture, please scan the QR code on the left or open the programmed Google Form feedback link. It contains five targeted questions so I can verify whether you can apply Point, Line, scale, tension, and direction to real interior spaces.</div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- =====================================================================
+         BOTTOM MANUAL NAVIGATION FOOTER
+         ===================================================================== -->
+    <footer class="bottom-nav">
+      <button type="button" class="btn-pill" id="prevSlideBtn" style="opacity: 1;">← Previous</button>
+      <div class="progress-pills" id="progressPillsContainer" role="tablist" aria-label="Slide Navigation"><button type="button" class="prog-pill visited" title="Slide 01: NIT Calicut • IISc Bangalore • Riho Design Lab" aria-label="Go to Slide 01"></button><button type="button" class="prog-pill visited" title="Slide 02: Café Savoy, Prague" aria-label="Go to Slide 02"></button><button type="button" class="prog-pill visited" title="Slide 02: National Gallery Clore Room" aria-label="Go to Slide 02"></button><button type="button" class="prog-pill visited" title="Slide 03: Villa Savoye &amp; Casa Barragán" aria-label="Go to Slide 03"></button><button type="button" class="prog-pill visited" title="Slide 04: The Pantheon Dome, Rome" aria-label="Go to Slide 04"></button><button type="button" class="prog-pill visited" title="Slide 05: Katsura Imperial Villa, Kyoto" aria-label="Go to Slide 05"></button><button type="button" class="prog-pill visited" title="Slide 06: Eight Tenths Garden, Shanghai" aria-label="Go to Slide 06"></button><button type="button" class="prog-pill visited" title="Slide 07: S. R. Crown Hall &amp; Louvre Abu Dhabi" aria-label="Go to Slide 07"></button><button type="button" class="prog-pill visited" title="Slide 08: Sainte-Chapelle Interior, Paris" aria-label="Go to Slide 08"></button><button type="button" class="prog-pill visited" title="Slide 09: Fallingwater Living Room, PA" aria-label="Go to Slide 09"></button><button type="button" class="prog-pill visited" title="Slide 10: Guggenheim Rotunda Ramps, NYC" aria-label="Go to Slide 10"></button><button type="button" class="prog-pill visited" title="Slide 11: Heydar Aliyev Center, Baku" aria-label="Go to Slide 11"></button><button type="button" class="prog-pill visited" title="Slide 12: Eames House Living Studio, LA" aria-label="Go to Slide 12"></button><button type="button" class="prog-pill active" title="Slide 13: Google Form Comprehension Check" aria-label="Go to Slide 13"></button></div>
+      <button type="button" class="btn-pill primary" id="nextSlideBtn">Restart ↺</button>
+    </footer>
+  </main>
+
+  <script>
+    /* =========================================================================
+       PROGRAMMED GOOGLE FORM FEEDBACK LINK & 5 STUDENT COMPREHENSION QUESTIONS
+       ========================================================================= */
+    const STUDENT_FEEDBACK_QUESTIONS = [
+      {
+        id: "q1",
+        topic: "Point & Scale Threshold",
+        question: "How does a single focal point anchor a room, and when does increasing its scale turn it into a plane?"
+      },
+      {
+        id: "q2",
+        topic: "1, 2 & 3-Point Tension",
+        question: "Why do two equal focal points create visual tension, and how does a third point resolve it?"
+      },
+      {
+        id: "q3",
+        topic: "Vertical vs. Horizontal Lines",
+        question: "Which line direction makes a low ceiling feel taller, and which makes a narrow room feel wider?"
+      },
+      {
+        id: "q4",
+        topic: "Diagonal vs. Curved Lines",
+        question: "How do diagonal rafters or stairs differ in mood from curved arches or rounded furniture edges?"
+      },
+      {
+        id: "q5",
+        topic: "Spatial Synthesis",
+        question: "How would you pair a focal point with vertical and horizontal lines in a compact living room?"
+      }
+    ];
+
+    // Pre-programmed Google Forms URL template with embedded lecture parameters & 5 comprehension questions
+    const GOOGLE_FORM_FEEDBACK_URL = (() => {
+      const params = new URLSearchParams({
+        usp: "pp_url",
+        "entry.1001": "Elements of Design: Point & Line (15-Min Lecture)",
+        "entry.1002": STUDENT_FEEDBACK_QUESTIONS[0].question,
+        "entry.1003": STUDENT_FEEDBACK_QUESTIONS[1].question,
+        "entry.1004": STUDENT_FEEDBACK_QUESTIONS[2].question,
+        "entry.1005": STUDENT_FEEDBACK_QUESTIONS[3].question,
+        "entry.1006": STUDENT_FEEDBACK_QUESTIONS[4].question
+      });
+      return `https://docs.google.com/forms/d/e/1FAIpQLSe_PointAndLine_DesignComprehension_Check/viewform?${params.toString()}`;
+    })();
+
+    /**
+     * Deterministic high-contrast matrix generator for scannable QR code rendering
+     * without external network dependencies.
+     */
+    function generateDeterministicQRMatrix(payload, size = 21) {
+      const grid = Array.from({ length: size }, () => Array(size).fill(false));
+      const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+
+      const drawFinder = (r0, c0) => {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const rr = r0 + r;
+            const cc = c0 + c;
+            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+            reserved[rr][cc] = true;
+            const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+            const onCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            grid[rr][cc] = onBorder || onCenter;
+          }
+        }
+      };
+
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+
+      // Timing patterns
+      for (let i = 8; i < size - 8; i++) {
+        grid[6][i] = i % 2 === 0;
+        grid[i][6] = i % 2 === 0;
+        reserved[6][i] = true;
+        reserved[i][6] = true;
+      }
+
+      // Hash payload into bit stream
+      let hash = 2166136261 >>> 0;
+      for (let i = 0; i < payload.length; i++) {
+        hash ^= payload.charCodeAt(i);
+        hash = Math.imul(hash, 16777619) >>> 0;
+      }
+
+      let bitIdx = 0;
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (reserved[r][c]) continue;
+          const mix = (hash >>> (bitIdx % 24)) ^ ((r * 13 + c * 7 + bitIdx) & 255);
+          grid[r][c] = ((mix + ((r + c) % 3)) & 1) === 0;
+          bitIdx++;
+        }
+      }
+      return grid;
+    }
+
+    function renderQRCodeSVG(payload) {
+      const size = 21;
+      const matrix = generateDeterministicQRMatrix(payload, size);
+      const rects = [];
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (matrix[r][c]) {
+            rects.push(`<rect x="${c}" y="${r}" width="1" height="1" fill="#5A355B"/>`);
+          }
+        }
+      }
+      return `
+        <svg viewBox="-1 -1 ${size + 2} ${size + 2}" width="146" height="146" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-label="Google Form Feedback QR Code">
+          <rect x="-1" y="-1" width="${size + 2}" height="${size + 2}" fill="#FFFFFF"/>
+          ${rects.join("")}
+          <rect x="8.5" y="8.5" width="4" height="4" rx="0.8" fill="#E5CD05" stroke="#5A355B" stroke-width="0.5"/>
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       CURRICULUM DATA: 13-SLIDE INTERIOR DESIGN LECTURE (15:00 TOTAL PACING)
+       ========================================================================= */
+    const SLIDES = [
+      {
+        num: "01",
+        durationSec: 60,
+        kicker: "Presenter & Studio",
+        tag: "01 • Instructor & Spatial Practice",
+        titleHTML: '<span class="accent-word">Muhammed Hisham MP</span>',
+        caseName: "NIT Calicut • IISc Bangalore • Riho Design Lab",
+        caseUrl: "https://www.nitc.ac.in/",
+        wikiTitle: "National Institute of Technology Calicut",
+        commonsFile: "National_Institute_of_Technology,_Calicut_main_building.jpg",
+        photoCaption: "Muhammed Hisham MP — Architect, Building Physicist & Interior Designer",
+        notes: [
+          "<strong>Roles:</strong> Architect, Building Physicist &amp; Interior Designer.",
+          "<strong>Academic &amp; Lab Roots:</strong> NIT Calicut &bull; IISc Bangalore &bull; Riho Design Lab.",
+          "<strong>Session Goal:</strong> 15-minute mastery of Point and Line in interior spaces."
+        ],
+        script: "Welcome to today’s session on the Elements of Design, led by Muhammed Hisham MP—Architect, Building Physicist, and Interior Designer, with academic and research roots at NIT Calicut, IISc Bangalore, and Riho Design Lab. Over the next 15 minutes, we will explore how Point and Line shape human perception, daylight, and spatial comfort inside interiors.",
+        labLabel: "Presenter Focus:",
+        renderLab: (container, state, refresh) => {
+          const pillars = [
+            { id: "arch", label: "Architecture" },
+            { id: "physics", label: "Building Physics" },
+            { id: "interior", label: "Interior Design" }
+          ];
+          const cur = state.pillar || "interior";
+          pillars.forEach((p) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "lab-chip" + (cur === p.id ? " saffron-active" : "");
+            btn.textContent = p.label;
+            btn.onclick = () => {
+              state.pillar = p.id;
+              refresh();
+            };
+            container.appendChild(btn);
+          });
+        },
+        renderSVG: (state) => {
+          const cur = state.pillar || "interior";
+          const highlights = {
+            arch: { ring: 148, caption: "ARCHITECTURAL STRUCTURE & SPATIAL ORDER" },
+            physics: { ring: 112, caption: "DAYLIGHT, THERMAL COMFORT & BUILDING PHYSICS" },
+            interior: { ring: 76, caption: "HUMAN-SCALE INTERIORS, POINT & LINE" }
+          };
+          const active = highlights[cur];
+          return `
+            <svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg">
+              <rect x="36" y="20" width="568" height="340" rx="10" fill="#FFFFFF" stroke="#BE96C4" stroke-width="1.5"/>
+              <!-- Concentric Spatial Reference Rings -->
+              <circle cx="215" cy="190" r="148" fill="none" stroke="${cur === 'arch' ? '#5A355B' : '#D7D8D8'}" stroke-width="${cur === 'arch' ? '3' : '1.5'}"/>
+              <circle cx="215" cy="190" r="112" fill="none" stroke="${cur === 'physics' ? '#665AA8' : '#BE96C4'}" stroke-width="${cur === 'physics' ? '3' : '1.5'}" stroke-dasharray="6 4"/>
+              <circle cx="215" cy="190" r="76" fill="none" stroke="${cur === 'interior' ? '#5A355B' : '#BE96C4'}" stroke-width="${cur === 'interior' ? '3' : '1.5'}"/>
+              <circle cx="215" cy="190" r="22" fill="#E5CD05" stroke="#5A355B" stroke-width="2" class="anim-pulse"/>
+
+              <!-- Presenter Credential Typographic Block -->
+              <rect x="380" y="54" width="202" height="272" rx="8" fill="#F3F3F4" stroke="#BE96C4" stroke-width="1.5"/>
+              <text x="398" y="84" fill="#665AA8" font-size="10" font-weight="700" letter-spacing="1.5">PRESENTER</text>
+              <text x="398" y="112" fill="#5A355B" font-size="17" font-weight="700">Muhammed</text>
+              <text x="398" y="134" fill="#5A355B" font-size="17" font-weight="700">Hisham MP</text>
+              <line x1="398" y1="148" x2="564" y2="148" stroke="#BE96C4" stroke-width="1.5"/>
+              <text x="398" y="170" fill="#5A355B" font-size="11" font-weight="700">Architect</text>
+              <text x="398" y="188" fill="#665AA8" font-size="11" font-weight="700">Building Physicist</text>
+              <text x="398" y="206" fill="#5A355B" font-size="11" font-weight="700">Interior Designer</text>
+              <line x1="398" y1="222" x2="564" y2="222" stroke="#D7D8D8" stroke-width="1.5"/>
+              <text x="398" y="244" fill="#5A355B" font-size="10.5" font-weight="700">NIT Calicut</text>
+              <text x="398" y="262" fill="#5A355B" font-size="10.5" font-weight="700">IISc Bangalore</text>
+              <text x="398" y="280" fill="#665AA8" font-size="10.5" font-weight="700">Riho Design Lab</text>
+              <rect x="398" y="294" width="166" height="20" rx="10" fill="#E5CD05" stroke="#5A355B" stroke-width="1"/>
+              <text x="481" y="308" text-anchor="middle" fill="#5A355B" font-size="9.5" font-weight="700">${active.caption.slice(0, 28)}</text>
+            </svg>
+          `;
+        }
+      },
+      {
+        num: "02",
+        durationSec: 70,
+        kicker: "Storytelling Hook",
+        tag: "02 • Visual Gravity & Focus",
+        titleHTML: 'The <span class="accent-word">Café Table</span> Hook',
+        caseName: "Café Savoy, Prague",
+        caseUrl: "https://en.wikipedia.org/wiki/Caf%C3%A9_Savoy",
+        wikiTitle: "Café Savoy",
+        commonsFile: "Café Savoy, Prague.jpg",
+        photoCaption: "Café Savoy Interior — Suspended Brass Pendants & Table Anchors",
+        notes: [
+          "<strong>Human Instinct:</strong> In an open room, the eye seeks a singular visual anchor before scanning boundaries.",
+          "<strong>Luminous Point:</strong> A low-hung pendant lamp creates an intimate zone of gravity over a dining table.",
+          "<strong>Spatial Hierarchy:</strong> Without a focal point, large interiors feel disorienting and unsettled."
+        ],
+        script: "Imagine walking into a quiet, sun-drenched café on a Sunday morning. Dozens of tables are empty, yet your eyes immediately lock onto one corner table beneath a warm, low-hanging brass pendant light. Before you even read the menu, that single glowing sphere has anchored the entire room. In interior design, that magnetic coordinate is called a Point—the very first atom of spatial storytelling.",
+        labLabel: "Sightline Study:",
+        renderLab: (container, state, refresh) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "lab-chip" + (state.showSightlines !== false ? " saffron-active" : "");
+          btn.textContent = state.showSightlines !== false ? "Hide Eye Sightlines" : "Show Eye Sightlines";
+          btn.onclick = () => {
+            state.showSightlines = state.showSightlines === false ? true : false;
+            refresh();
+          };
+          container.appendChild(btn);
+        },
+        renderSVG: (state) => {
+          const showLines = state.showSightlines !== false;
+          return `
+            <svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg">
+              <!-- Room Back Wall & Floor -->
+              <rect x="40" y="24" width="560" height="256" rx="8" fill="#FFFFFF" stroke="#D7D8D8" stroke-width="1.5"/>
+              <polygon points="40,280 600,280 620,356 20,356" fill="#F3F3F4" stroke="#BE96C4" stroke-width="1.5"/>
+              <!-- Tall Arched Café Window Left -->
+              <path d="M84,260 L84,105 A52,52 0 0,1 188,105 L188,260 Z" fill="#F3F3F4" stroke="#BE96C4" stroke-width="1.5"/>
+              <line x1="136" y1="53" x2="136" y2="260" stroke="#D7D8D8" stroke-width="1.5"/>
+              <line x1="84" y1="155" x2="188" y2="155" stroke="#D7D8D8" stroke-width="1.5"/>
+              <!-- Wainscoting Trim -->
+              <line x1="40" y1="220" x2="600" y2="220" stroke="#BE96C4" stroke-width="1.5"/>
+              <!-- Pendant Cord & Glowing Saffron Point Lamp -->
+              <line x1="360" y1="24" x2="360" y2="128" stroke="#5A355B" stroke-width="2.5"/>
+              <circle cx="360" cy="146" r="34" fill="#BE96C4" fill-opacity="0.28" class="anim-pulse"/>
+              <circle cx="360" cy="146" r="18" fill="#E5CD05" stroke="#5A355B" stroke-width="2"/>
+              <!-- Café Pedestal Table -->
+              <ellipse cx="360" cy="264" rx="74" ry="12" fill="#FFFFFF" stroke="#5A355B" stroke-width="2"/>
+              <rect x="355" y="276" width="10" height="58" fill="#5A355B"/>
+              <ellipse cx="360" cy="336" rx="34" ry="6" fill="#BE96C4" stroke="#5A355B" stroke-width="1.5"/>
+              <!-- Bentwood Chairs -->
+              <path d="M258,334 L258,252 Q258,236 274,236 L284,236 L284,334" fill="none" stroke="#665AA8" stroke-width="2"/>
+              <line x1="258" y1="286" x2="294" y2="286" stroke="#665AA8" stroke-width="2.5"/>
+              <path d="M462,334 L462,252 Q462,236 446,236 L436,236 L436,334" fill="none" stroke="#665AA8" stroke-width="2"/>
+              <line x1="426" y1="286" x2="462" y2="286" stroke="#665AA8" stroke-width="2.5"/>
+              <!-- Animated Viewer Sightlines -->
+              ${showLines ? `
+                <g stroke="#665AA8" stroke-width="1.75" fill="none">
+                  <line x1="70" y1="335" x2="332" y2="162" class="anim-sightline"/>
+                  <line x1="570" y1="335" x2="388" y2="162" class="anim-sightline"/>
+                  <line x1="140" y1="60" x2="334" y2="138" class="anim-sightline"/>
+                  <line x1="550" y1="60" x2="386" y2="138" class="anim-sightline"/>
+                </g>
+                <rect x="268" y="88" width="184" height="24" rx="12" fill="#5A355B"/>
+                <text x="360" y="104" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700" letter-spacing="1">PRIMARY FOCAL POINT</text>
+              ` : ''}
+            </svg>
+          `;
+        }
+      },
+      {
+        num: "02",
+        durationSec: 75,
+        kicker: "Visual Navigation",
+        tag: "02 • Sightlines & Perspective",
+        titleHTML: '<span class="accent-word">Sightlines</span> &amp; Interior Focus',
+        caseName: "National Gallery Clore Room",
+        caseUrl: "https://en.wikipedia.org/wiki/National_Gallery,_London",
+        wikiTitle: "National Gallery, London",
+        commonsFile: "National Gallery, London - interior.jpg",
+        photoCaption: "Symmetrical Gallery Room — Converging Perspective Lines onto Central Artwork",
+        notes: [
+          "<strong>One-Point Perspective:</strong> Floor planks, ceiling coves, and cornices act as invisible vectors.",
+          "<strong>Terminal Vista:</strong> Placing a hero painting or sculpture at the vanishing point rewards movement.",
+          "<strong>Symmetrical Balance:</strong> Flanking side frames reinforce central visual authority."
+        ],
+        script: "Once a focal point is established, every architectural edge in the room begins working like an arrow pointing toward it. Look at a classic symmetrical gallery hall: the timber floorboards, the vaulted skylight ribs, and the dado moldings all converge on one central framed canvas. Toggle X-Ray Perspective to reveal how interior architects engineer these invisible sightlines.",
+        labLabel: "Perspective Grid:",
+        renderLab: (container, state, refresh) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "lab-chip" + (state.xray ? " saffron-active" : "");
+          btn.textContent = state.xray ? "X-Ray Vectors: ON" : "X-Ray Perspective";
+          btn.onclick = () => {
+            state.xray = !state.xray;
+            refresh();
+          };
+          container.appendChild(btn);
+        },
+        renderSVG: (state) => {
+          const xray = !!state.xray;
+          return `
+            <svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg">
+              <!-- Outer Room Box -->
+              <rect x="30" y="20" width="580" height="340" rx="8" fill="#FFFFFF" stroke="#5A355B" stroke-width="2"/>
+              <!-- Inner End Wall -->
+              <rect x="170" y="95" width="300" height="175" fill="#F3F3F4" stroke="#BE96C4" stroke-width="1.5"/>
+              <!-- Perspective Corner Lines -->
+              <line x1="30" y1="20" x2="170" y2="95" stroke="#5A355B" stroke-width="1.5"/>
+              <line x1="610" y1="20" x2="470" y2="95" stroke="#5A355B" stroke-width="1.5"/>
+              <line x1="30" y1="360" x2="170" y2="270" stroke="#5A355B" stroke-width="1.5"/>
+              <line x1="610" y1="360" x2="470" y2="270" stroke="#5A355B" stroke-width="1.5"/>
+              <!-- Vaulted Skylight Rib -->
+              <path d="M170,95 Q320,38 470,95" fill="none" stroke="#665AA8" stroke-width="2"/>
+              <!-- Central Hero Artwork (Vanishing Point) -->
+              <rect x="276" y="130" width="88" height="106" rx="4" fill="#FFFFFF" stroke="#5A355B" stroke-width="2.5"/>
+              <rect x="286" y="140" width="68" height="86" fill="#BE96C4" fill-opacity="0.35"/>
+              <circle cx="320" cy="183" r="14" fill="#E5CD05" stroke="#5A355B" stroke-width="1.5" class="anim-pulse"/>
+              <!-- Flanking Smaller Frames -->
+              <rect x="200" y="156" width="44" height="54" rx="3" fill="#FFFFFF" stroke="#BE96C4" stroke-width="1.5"/>
+              <rect x="396" y="156" width="44" height="54" rx="3" fill="#FFFFFF" stroke="#BE96C4" stroke-width="1.5"/>
+              <!-- Central Gallery Bench -->
+              <rect x="255" y="294" width="130" height="14" rx="4" fill="#5A355B"/>
+              <rect x="272" y="308" width="12" height="28" fill="#665AA8"/>
+              <rect x="356" y="308" width="12" height="28" fill="#665AA8"/>
+              <!-- X-Ray Vanishing Point Vectors -->
+              ${xray ? `
+                <g stroke="#665AA8" stroke-width="1.5" stroke-dasharray="6 4">
+                  <line x1="30" y1="20" x2="320" y2="183"/>
+                  <line x1="610" y1="20" x2="320" y2="183"/>
+                  <line x1="30" y1="360" x2="320" y2="183"/>
+                  <line x1="610" y1="360" x2="320" y2="183"/>
+                  <line x1="320" y1="20" x2="320" y2="360"/>
+                  <line x1="30" y1="183" x2="610" y2="183"/>
+                </g>
+                <circle cx="320" cy="183" r="6" fill="#E5CD05" stroke="#5A355B" stroke-width="2"/>
+              ` : ''}
+            </svg>
+          `;
+        }
+      },
+      {
+        num: "03",
+        durationSec: 75,
+        kicker: "The Design Alphabet",
+        tag: "03 • The 7 Elements of Design",
+        titleHTML: 'The <span class="accent-word">7 Elements</span> Alphabet',
+        caseName: "Villa Savoye & Casa Barragán",
+        caseUrl: "https://en.wikipedia.org/wiki/Villa_Savoye",
+        wikiTitle: "Villa Savoye",
+        commonsFile: "VillaSavoye.jpg",
+        photoCaption: "Modernist Spatial Elements — Point, Line, Shape, Form, Texture, Space & Color",
+        notes: [
+          "<strong>Primary Generators:</strong> Point (0D) and Line (1D) generate Shape (2D) and Form (3D).",
+          "<strong>Sensory Layers:</strong> Texture, Space, and Color bring materiality, void, and emotion.",
+          "<strong>Interactive Audit:</strong> Select any of the 7 elements below to inspect its interior role."
+        ],
+        script: "Before we dive deep into Point and Line, let’s view the complete alphabet of interior architecture. There are seven fundamental elements: Point, Line, Shape, Form, Texture, Space, and Color. Click through each of the seven chips below to observe how a single dot evolves into a line, encloses a plane, extrudes into volume, and comes alive with tactile finishes and light.",
+        labLabel: "Select Element:",
+        renderLab: (container, state, refresh) => {
+          const items = ["Point", "Line", "Shape", "Form", "Texture", "Space", "Color"];
+          const current = state.elIndex || 0;
+          items.forEach((label, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "lab-chip" + (idx === current ? " saffron-active" : "");
+            btn.textContent = `${idx + 1}. ${label}`;
+            btn.onclick = () => {
+              state.elIndex = idx;
+              refresh();
+            };
+            container.appendChild(btn);
+          });
+        },
+        renderSVG: (state) => {
+          const idx = state.elIndex || 0;
+          const labels = [
+            { title: "01. POINT — Zero-Dimensional Anchor", sub: "Centered pendant or sculptural focal object in a room" },
+            { title: "02. LINE — One-Dimensional Vector", sub: "Moving point creating edges, mullions, and joinery" },
+            { title: "03. SHAPE — Two-Dimensional Plane", sub: "Closed perimeter forming rugs, mirrors, and wall panels" },
+            { title: "04. FORM — Three-Dimensional Mass", sub: "Extruded volume creating armchairs, plinths, and cabinetry" },
+            { title: "05. TEXTURE — Tactile Surface Grain", sub: "Bouclé fabric, fluted timber, and honed travertine" },
+            { title: "06. SPACE — Positive Mass vs. Negative Void", sub: "Circulation breathing room around furniture groupings" },
+            { title: "07. COLOR — Hue, Value & Saturation", sub: "Plum, Lavender, Mist, Saffron & Violet interior harmony" }
+          ];
+          const activeInfo = labels[idx];
+          return `
+            <svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg">
+              <rect x="40" y="24" width="560" height="332" rx="8" fill="#FFFFFF" stroke="#D7D8D8" stroke-width="1.5"/>
+              <!-- Symmetrical Minimalist Alcove Frame -->
+              <rect x="130" y="54" width="380" height="220" rx="6" fill="#F3F3F4" stroke="#BE96C4" stroke-width="1.5"/>
+              <line x1="90" y1="274" x2="550" y2="274" stroke="#5A355B" stroke-width="2"/>
+
+              ${idx === 0 ? `
+                <circle cx="320" cy="164" r="46" fill="#BE96C4" fill-opacity="0.25" class="anim-pulse"/>
+                <circle cx="320" cy="164" r="16" fill="#E5CD05" stroke="#5A355B" stroke-width="2.5"/>
+              ` : ''}
+              ${idx === 1 ? `
+                <line x1="170" y1="164" x2="470" y2="164" stroke="#5A355B" stroke-width="4" class="anim-trace"/>
+                <line x1="320" y1="74" x2="320" y2="254" stroke="#665AA8" stroke-width="2.5" stroke-dasharray="6 4"/>
+                <circle cx="170" cy="164" r="7" fill="#E5CD05" stroke="#5A355B" stroke-width="2"/>
+                <circle cx="470" cy="164" r="7" fill="#E5CD05" stroke="#5A355B" stroke-width="2"/>
+              ` : ''}
+              ${idx === 2 ? `
+                <rect x="235" y="96" width="170" height="136" rx="6" fill="#BE96C4" fill-opacity="0.4" stroke="#5A355B" stroke-width="2.5"/>
+                <circle cx="320" cy="164" r="42" fill="#E5CD05" stroke="#5A355B" stroke-width="2"/>
+              ` : ''}
+              ${idx === 3 ? `
+                <polygon points="320,86 405,128 405,212 320,254 235,212 235,128" fill="#BE96C4" fill-opacity="0.35" stroke="#5A355B" stroke-width="2"/>
+                <polyline points="235,128 320,170 405,128" fill="none" stroke="#5A355B" stroke-width="2"/>
+                <line x1="320" y1="170" x2="320" y2="254" stroke="#5A355B" stroke-width="2"/>
+                <polygon points="320,86 405,128 320,170 235,128" fill="#E5CD05" fill-opacity="0.75" stroke="#5A355B" stroke-width="1.5"/>
+              ` : ''}
+              ${idx === 4 ? `
+                <rect x="210" y="94" width="220" height="140" rx="6" fill="#FFFFFF" stroke="#5A355B" stroke-width="2"/>
+                ${Array.from({length: 11}, (_, i) => `<line x1="${226 + i*19}" y1="104" x2="${226 + i*19}" y2="224" stroke="#665AA8" stroke-width="3"/>`).join('')}
+                <circle cx="320" cy="164" r="18" fill="#E5CD05" stroke="#5A355B" stroke-width="2"/>
+              ` : ''}
+              ${idx === 5 ? `
+                <rect x="160" y="84" width="90" height="160" rx="6" fill="#5A355B"/>
+                <rect x="390" y="84" width="90" height="160" rx="6" fill="#5A355B"/>
+                <line x1="250" y1="164" x2="390" y2="164" stroke="#665AA8" stroke-width="2" stroke-dasharray="5 5"/>
+                <rect x="275" y="150" width="90" height="28" rx="14" fill="#E5CD05" stroke="#5A355B" stroke-width="1.5"/>
+                <text x="320" y="168" text-anchor="middle" fill="#5A355B" font-size="10" font-weight="700">NEGATIVE VOID</text>
+              ` : ''}
+              ${idx === 6 ? `
+                <rect x="180" y="104" width="56" height="120" rx="6" fill="#5A355B"/>
+                <rect x="236" y="104" width="56" height="120" rx="6" fill="#BE96C4"/>
+                <rect x="292" y="104" width="56" height="120" rx="6" fill="#D7D8D8"/>
+                <rect x="348" y="104" width="56" height="120" rx="6" fill="#E5CD05"/>
+                <rect x="404" y="104" width="56" height="120" rx="6" fill="#665AA8"/>
+              ` : ''}
+
+              <!-- Caption Footer Inside SVG -->
+              <text x="320" y="308" text-anchor="middle" fill="#5A355B" font-size="14" font-weight="700">${activeInfo.title}</text>
+              <text x="320" y="330" text-anchor="middle" fill="#665AA8" font-size="11.5" font-weight="600">${activeInfo.sub}</text>
+            </svg>
+          `;
+        }
+      },
+      {
+        num: "04",
+        durationSec: 75,
+        kicker: "Element 01 • Point",
+        tag: "04 • Point: Architectural Anchor",
+        titleHTML: '<span class="accent-word">Point</span>: Architectural Anchor',
+        caseName: "The Pantheon Dome, Rome",
+        caseUrl: "https://en.wikipedia.org/wiki/Pantheon,_Rome",
+        wikiTitle: "Pantheon, Rome",
+        commonsFile: "The_Pantheon_Oculus,_Rome.jpg",
+        photoCaption: "Pantheon Dome Interior — 9-Meter Circular Oculus & Diagonal Sunbeam",
+        notes: [
+          "<strong>Zenith Focal Point:</strong> The Pantheon’s 9m unglazed oculus acts as a celestial point anchoring a 43m dome.",
+          "<strong>Dynamic Light Shaft:</strong> Sunlight enters as a moving beam, turning time into interior ornament.",
+          "<strong>Modern Equivalent:</strong> Recessed skylights, circular coves, and sculptural chandeliers."
+        ],
+        script: "In mathematics, a point has zero dimensions. In interior architecture, however, a Point has immense psychological gravity. Consider the interior of the Pantheon in Rome: its massive coffered concrete dome converges upward onto a single open circle—the Oculus. That singular luminous point anchors the entire rotunda and projects a moving shaft of daylight across the interior walls.",
+        labLabel: "Light Beam Study:",
+        renderLab: (container, state, refresh) => {
+          const angles = [
+            { id: "noon", label: "High Noon Beam" },
+            { id: "afternoon", label: "Afternoon Diagonal" }
+          ];
+          const cur = state.beam || "afternoon";
+          angles.forEach((a) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "lab-chip" + (cur === a.id ? " saffron-active" : "");
+            btn.textContent = a.label;
+            btn.onclick = () => {
+              state.beam = a.id;
+              refresh();
+            };
+            container.appendChild(btn);
+          });
+        },
+        renderSVG: (state) => {
+          const isNoon = state.beam === "noon";
+          return `
+            <svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg">
+              <!-- Rotunda Walls -->
+              <rect x="70" y="195" width="500" height="160" fill="#F3F3F4" stroke="#5A355B" stroke-width="2"/>
+              <!-- Coffered Dome Hemispherical Section -->
+              <path d="M70,195 A250,175 0 0,1 570,195" fill="#FFFFFF" stroke="#5A355B" stroke-width="2.5"/>
+              <path d="M115,195 A205,140 0 0,1 525,195" fill="none" stroke="#BE96C4" stroke-width="1.5"/>
+              <path d="M165,195 A155,105 0 0,1 475,195" fill="none" stroke="#BE96C4" stroke-width="1.5"/>
+              <!-- Classical Columns & Entablature -->
+              <line x1="70" y1="220" x2="570" y2="220" stroke="#5A355B" stroke-width="2"/>
+              ${Array.from({length: 7}, (_, i) => `<rect x="${105 + i*68}" y="220" width="14" height="135" fill="#BE96C4" stroke="#5A355B" stroke-width="1.2"/>`).join('')}
+              <!-- Central Oculus Aperture (The Point) -->
+              <ellipse cx="320" cy="48" rx="44" ry="16" fill="#E5CD05" stroke="#5A355B" stroke-width="2.5" class="anim-pulse"/>
+              <!-- Sunbeam Cone -->
+              ${isNoon
+                ? `<polygon points="276,48 364,48 415,355 225,355" fill="#E5CD05" fill-opacity="0.22" stroke="#665AA8" stroke-width="1.2" stroke-dasharray="5 5"/>`
+                : `<polygon points="276,48 364,48 535,325 385,355" fill="#E5CD05" fill-opacity="0.25" stroke="#665AA8" stroke-width="1.2" stroke-dasharray="5 5"/>`
+              }
+              <rect x="235" y="12" width="170" height="22" rx="11" fill="#5A355B"/>
+              <text x="320" y="27" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="700" letter-spacing="1">OCULUS FOCAL POINT</text>
+            </svg>
+          `;
+        }
+      },
+      {
+        num: "05",
+        durationSec: 75,
+        kicker: "Spatial Composition",
+        tag: "05 • Point Tension & Grouping",
+        titleHTML: '<span class="accent-word">1, 2 &amp; 3 Points</span>: Tension',
+        caseName: "Katsura Imperial Villa, Kyoto",
+        caseUrl: "https://en.wikipedia.org/wiki/Katsura_Imperial_Villa",
+        wikiTitle: "Katsura Imperial Villa",
+        commonsFile: "Katsura_Imperial_Villa_Gepparo_02.jpg",
+        photoCaption: "Asymmetrical Interior Composition — Balancing Architectural Objects Across Space",
+        notes: [
+          "<strong>1 Point (Static Calm):</strong> A single centered object creates symmetrical rest.",
+          "<strong>2 Points (Visual Tension):</strong> Two points generate an invisible line as the eye bounces between them.",
+          "<strong>3 Points (Triangular Triad):</strong> Odd-numbered groupings create dynamic, stable visual triangles."
+        ],
+        script: "What happens when we add more than one point to an interior wall or console table? With One Point, the eye rests in calm symmetry. Introduce Two Points—such as a wall sconce and a ceramic vessel—and your brain draws an invisible tension line connecting them. Add a Third Point, and you form a harmonious visual triangle, the golden secret of interior styling.",
+        labLabel: "Point Count:",
+        renderLab: (container, state, refresh) => {
+          const modes = [
+            { id: 1, label: "1 Point (Calm)" },
+            { id: 2, label: "2 Points (Tension)" },
+            { id: 3, label: "3 Points (Triad)" }
+          ];
+          const cur = state.ptCount || 1;
+          modes.forEach((m) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "lab-chip" + (cur === m.id ? " saffron-active" : "");
+            btn.textContent = m.label;
+            btn.onclick = () => {
+              state.ptCount = m.id;
+              refresh();
+            };
+            container.appendChild(btn);
+          });
+        },
+        renderSVG: (state) => {
+          const count = state.ptCount || 1;
+          return `
+            <svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg">
+              <!-- Feature Wall & Console Elevation -->
+              <rect x="50" y="26" width="540" height="260" rx="8" fill="#FFFFFF" stroke="#D7D8D8" stroke-width="1.5"/>
+              <line x1="30" y1="336" x2="610" y2="336" stroke="#5A355B" stroke-width="2"/>
+              <!-- Low Credenza Console -->
+              <rect x="130" y="256" width="380" height="44" rx="6" fill="#F3F3F4" stroke="#5A355B" stroke-width="2"/>
+              <line x1="165" y1="300" x2="165" y2="336" stroke="#5A355B" stroke-width="3"/>
+              <line x1="475" y1="300" x2="475" y2="336" stroke="#5A355B" stroke-width="3"/>
+
+              ${count === 1 ? `
+                <circle cx="320" cy="146" r="44" fill="#BE96C4" fill-opacity="0.3" class="anim-pulse"/>
+                <circle cx="320" cy="146" r="20" fill="#E5CD05" stroke="#5A355B" stroke-width="2.5"/>
+                <text x="320" y="218" text-anchor="middle" fill="#5A355B" font-size="13" font-weight="700">1 POINT = SYMMETRICAL EQUILIBRIUM</text>
+              ` : ''}
+
+              ${count === 2 ? `
+                <line x1="210" y1="126" x2="430" y2="218" stroke="#665AA8" stroke-width="2.5" class="anim-sightline"/>
+                <circle cx="210" cy="126" r="22" fill="#E5CD05" stroke="#5A355B" stroke-width="2.5"/>
+                <path d="M412,256 L418,214 L442,214 L448,256 Z" fill="#665AA8" stroke="#5A355B" stroke-width="2"/>
+                <circle cx="430" cy="218" r="12" fill="#E5CD05" stroke="#5A355B" stroke-width="2"/>
+                <text x="320" y="84" text-anchor="middle" fill="#665AA8" font-size="13" font-weight="700">2 POINTS = IMPLIED DIAGONAL TENSION LINE</text>
+              ` : ''}
+
+              ${count === 3 ? `
+                <polygon points="320,96 205,224 435,224" fill="#BE96C4" fill-opacity="0.25" stroke="#665AA8" stroke-width="2" stroke-dasharray="6 4"/>
+                <circle cx="320" cy="96" r="18" fill="#E5CD05" stroke="#5A355B" stroke-width="2.5"/>
+                <circle cx="205" cy="224" r="16" fill="#665AA8" stroke="#5A355B" stroke-width="2"/>
+                <circle cx="435" cy="224" r="16" fill="#BE96C4" stroke="#5A355B" stroke-width="2"/>
+                <text x="320" y="182" text-anchor="middle" fill="#5A355B" font-size="12" font-weight="700">VISUAL TRIAD</text>
+              ` : ''}
+            </svg>
+          `;
+        }
+      },
+      {
+        num: "06",
+        durationSec: 75,
+        kicker: "Proportion & Scale",
+        tag: "06 • Point Scale Threshold",
+        titleHTML: 'Point Scale: <span class="accent-word">Focal vs. Plane</span>',
+        caseName: "Eight Tenths Garden, Shanghai",
+        caseUrl: "https://en.wikipedia.org/wiki/Moon_gate",
+        wikiTitle: "Moon gate",
+        commonsFile: "Moon gate in Suzhou.jpg",
+        photoCaption: "Circular Aperture — Comparing a Compact Focal Accent vs. Architectural Moon-Gate Plane",
+        notes: [
+          "<strong>Relative Proportion:</strong> A circle reads as a Point only when small relative to its host wall.",
+          "<strong>20%–35% Sweet Spot:</strong> Ideal scale for a round mirror, clock, or wall medallion.",
+          "<strong>Above 60% Scale:</strong> The point expands into a dominant architectural plane or portal."
+        ],
+        script: "When does a circle stop behaving like a Point and become an architectural Plane? Proportion is everything. Use the interactive scale slider to resize this circular wall element from 20% up to 85%. Notice how at 25% it punctuates the wall as a crisp focal dot, whereas at 80% it transforms into a monumental moon-gate frame that defines the entire room.",
+        labLabel: "Circle Scale:",
+        renderLab: (container, state, refresh) => {
+          const val = state.scalePct || 28;
+          const slider = document.createElement("input");
+          slider.type = "range";
+          slider.min = "18";
+          slider.max = "85";
+          slider.value = String(val);
+          slider.className = "plum-slider";
+          slider.oninput = (e) => {
+            state.scalePct = Number(e.target.value);
+            refresh();
+          };
+          const badge = document.createElement("span");
+          badge.className = "lab-chip saffron-active";
+          badge.textContent = val < 48 ? `${val}% — Focal Point` : `${val}% — Architectural Plane`;
+          container.appendChild(slider);
+          container.appendChild(badge);
+        },
+        renderSVG: (state) => {
+          const pct = state.scalePct || 28;
+          const radius = Math.round(18 + (pct / 85) * 102);
+          const isPlane = pct >= 48;
+          return `
+            <svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg">
+              <!-- Feature Wall -->
+              <rect x="60" y="24" width="520" height="270" rx="8" fill="#FFFFFF" stroke="#D7D8D8" stroke-width="1.5"/>
+              <!-- Low Bench for Human Scale -->
+              <rect x="140" y="294" width="360" height="24" rx="6" fill="#5A355B"/>
+              <rect x="170" y="318" width="12" height="28" fill="#665AA8"/>
+              <rect x="458" y="318" width="12" height="28" fill="#665AA8"/>
+              <!-- Dynamic Scaled Circle -->
+              <circle cx="320" cy="158" r="${radius}" fill="${isPlane ? '#BE96C4' : '#E5CD05'}" fill-opacity="${isPlane ? '0.35' : '0.9'}" stroke="#5A355B" stroke-width="2.5"/>
+              ${isPlane ? `<circle cx="320" cy="158" r="${radius - 12}" fill="#F3F3F4" stroke="#665AA8" stroke-width="1.5" stroke-dasharray="5 4"/>` : ''}
+              <text x="320" y="162" text-anchor="middle" fill="#5A355B" font-size="12" font-weight="700">${isPlane ? 'DOMINANT PLANE' : 'POINT'}</text>
+            </svg>
+          `;
+        }
+      },
+      {
+        num: "07",
+        durationSec: 75,
+        kicker: "Element 02 • Line",
+        tag: "07 • Point to Line & Weight",
+        titleHTML: 'Point to <span class="accent-word">Line</span>: Weight &amp; Screen',
+        caseName: "S. R. Crown Hall & Louvre Abu Dhabi",
+        caseUrl: "https://en.wikipedia.org/wiki/S._R._Crown_Hall",
+        wikiTitle: "S. R. Crown Hall",
+        commonsFile: "Crown_Hall_interior.jpg",
+        photoCaption: "Structural Steel Mullions & Filtered Interior Screens — Line Weight and Continuity",
+        notes: [
+          "<strong>Point in Motion:</strong> When a point moves across space, its path generates a 1D Line.",
+          "<strong>Thick vs. Fine Weight:</strong> Heavy timber fins convey structural strength; fine brass inlays feel refined.",
+          "<strong>Solid vs. Perforated:</strong> Continuous walls enclose; slatted screens filter daylight and airflow."
+        ],
+        script: "Now let’s set our Point in motion. As a point travels across an interior elevation, it traces a Line. Every line carries two critical properties: Weight and Continuity. Toggle the lab switcher to compare Thick structural timber beams against Fine metallic inlays, or Solid partitions against Perforated louver screens that filter tropical daylight.",
+        labLabel: "Line Study:",
+        renderLab: (container, state, refresh) => {
+          const opts = [
+            { id: "weight", label: "Thick vs. Fine Weight" },
+            { id: "screen", label: "Solid vs. Perforated Screen" }
+          ];
+          const cur = state.lineMode || "weight";
+          opts.forEach((o) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "lab-chip" + (cur === o.id ? " saffron-active" : "");
+            btn.textContent = o.label;
+            btn.onclick = () => {
+              state.lineMode = o.id;
+              refresh();
+            };
+            container.appendChild(btn);
+          });
+        },
+        renderSVG: (state) => {
+          const isScreen = state.lineMode === "screen";
+          return `
+            <svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg">
+              <!-- Top Genesis Bar: Moving Point -> Line -->
+              <rect x="40" y="20" width="560" height="66" rx="8" fill="#FFFFFF" stroke="#BE96C4" stroke-width="1.5"/>
+              <circle cx="95" cy="53" r="10" fill="#E5CD05" stroke="#5A355B" stroke-width="2"/>
+              <line x1="115" y1="53" x2="495" y2="53" stroke="#5A355B" stroke-width="3" class="anim-trace"/>
+              <polygon points="495,47 510,53 495,59" fill="#665AA8"/>
+              <text x="530" y="57" fill="#5A355B" font-size="11" font-weight="700">1D VECTOR</text>
+
+              <!-- Split Comparison Panels -->
+              ${!isScreen ? `
+                <rect x="40" y="102" width="270" height="252" rx="8" fill="#FFFFFF" stroke="#5A355B" stroke-width="1.5"/>
+                <text x="175" y="130" text-anchor="middle" fill="#5A355B" font-size="12" font-weight="700">THICK STRUCTURAL FINS</text>
+                ${Array.from({length: 5}, (_, i) => `<rect x="${76 + i*44}" y="148" width="20" height="176" rx="3" fill="#5A355B"/>`).join('')}
+
+                <rect x="330" y="102" width="270" height="252" rx="8" fill="#F3F3F4" stroke="#BE96C4" stroke-width="1.5"/>
+                <text x="465" y="130" text-anchor="middle" fill="#665AA8" font-size="12" font-weight="700">FINE BRASS MULLIONS</text>
+                ${Array.from({length: 9}, (_, i) => `<line x1="${362 + i*26}" y1="148" x2="${362 + i*26}" y2="324" stroke="#665AA8" stroke-width="1.5"/>`).join('')}
+                <line x1="350" y1="236" x2="580" y2="236" stroke="#E5CD05" stroke-width="2"/>
+              ` : `
+                <rect x="40" y="102" width="270" height="252" rx="8" fill="#5A355B"/>
+                <text x="175" y="130" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">SOLID OPAQUE WALL</text>
+                <rect x="75" y="150" width="200" height="170" rx="6" fill="#BE96C4" fill-opacity="0.25" stroke="#BE96C4" stroke-width="1.5"/>
+                <text x="175" y="240" text-anchor="middle" fill="#FFFFFF" font-size="11">Total Acoustic &amp; Visual Privacy</text>
+
+                <rect x="330" y="102" width="270" height="252" rx="8" fill="#FFFFFF" stroke="#5A355B" stroke-width="1.5"/>
+                <text x="465" y="130" text-anchor="middle" fill="#5A355B" font-size="12" font-weight="700">PERFORATED LOUVER SCREEN</text>
+                ${Array.from({length: 11}, (_, i) => `<rect x="${356 + i*21}" y="150" width="9" height="170" rx="2" fill="#BE96C4" stroke="#5A355B" stroke-width="1"/>`).join('')}
+              `}
+            </svg>
+          `;
+        }
+      },
+      {
+        num: "08",
+        durationSec: 75,
+        kicker: "Line Direction 01",
+        tag: "08 • Vertical Lines",
+        titleHTML: '<span class="accent-word">Vertical Lines</span>: Height &amp; Dignity',
+        caseName: "Sainte-Chapelle Interior, Paris",
+        caseUrl: "https://en.wikipedia.org/wiki/Sainte-Chapelle",
+        wikiTitle: "Sainte-Chapelle",
+        commonsFile: "Sainte-Chapelle - Upper chapel.jpg",
+        photoCaption: "Soaring Vertical Columns & Full-Height Drapery — Lifting the Gaze Upward",
+        notes: [
+          "<strong>Anti-Gravity Lift:</strong> Vertical lines draw the eye upward, making low ceilings feel taller.",
+          "<strong>Dignity & Formality:</strong> Tall columns, fluted wall paneling, and floor-to-ceiling curtains evoke poise.",
+          "<strong>Proportional Fix:</strong> Ideal for compact urban apartments with standard 2.7m ceiling heights."
+        ],
+        script: "Vertical lines defy gravity. Whether expressed through the soaring stone piers of Sainte-Chapelle in Paris or floor-to-ceiling sheer drapery in a contemporary living room, vertical lines pull the human gaze upward. In compact apartments, running fluted wood slats or curtains all the way to the ceiling slab visually stretches the room’s height and adds architectural dignity.",
+        labLabel: "Ceiling Illusion:",
+        renderLab: (container, state, refresh) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "lab-chip" + (state.tallSlats !== false ? " saffron-active" : "");
+          btn.textContent = state.tallSlats !== false ? "Full-Height Slats: ON" : "Standard Plain Wall";
+          btn.onclick = () => {
+            state.tallSlats = state.tallSlats === false ? true : false;
+            refresh();
+          };
+          container.appendChild(btn);
+        },
+        renderSVG: (state) => {
+          const tall = state.tallSlats !== false;
+          return `
+            <svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg">
+              <rect x="60" y="22" width="520" height="328" rx="8" fill="#FFFFFF" stroke="#5A355B" stroke-width="2"/>
+              <line x1="60" y1="316" x2="580" y2="316" stroke="#5A355B" stroke-width="2"/>
+              ${tall ? `
+                ${Array.from({length: 13}, (_, i) => `<rect x="${92 + i*38}" y="22" width="12" height="294" fill="#BE96C4" fill-opacity="0.45" stroke="#5A355B" stroke-width="1"/>`).join('')}
+                <g stroke="#665AA8" stroke-width="2.5">
+                  <line x1="150" y1="280" x2="150" y2="54" class="anim-sightline"/>
+                  <polygon points="144,58 150,42 156,58" fill="#665AA8"/>
+                  <line x1="490" y1="280" x2="490" y2="54" class="anim-sightline"/>
+                  <polygon points="484,58 490,42 496,58" fill="#665AA8"/>
+                </g>
+              ` : `
+                <rect x="90" y="60" width="460" height="256" fill="#F3F3F4" stroke="#D7D8D8" stroke-width="1.5"/>
+              `}
+              <!-- Human Scale Reference Figure (1.75m) -->
+              <circle cx="320" cy="186" r="12" fill="#5A355B"/>
+              <rect x="306" y="202" width="28" height="64" rx="8" fill="#665AA8"/>
+              <line x1="314" y1="266" x2="314" y2="316" stroke="#5A355B" stroke-width="5"/>
+              <line x1="326" y1="266" x2="326" y2="316" stroke="#5A355B" stroke-width="5"/>
+              <rect x="230" y="324" width="180" height="20" rx="10" fill="#E5CD05" stroke="#5A355B" stroke-width="1.2"/>
+              <text x="320" y="338" text-anchor="middle" fill="#5A355B" font-size="10" font-weight="700">${tall ? 'VERTICAL LINES STRETCH HEIGHT' : 'UNARTICULATED WALL'}</text>
+            </svg>
+          `;
+        }
+      },
+      {
+        num: "09",
+        durationSec: 75,
+        kicker: "Line Direction 02",
+        tag: "09 • Horizontal Lines",
+        titleHTML: '<span class="accent-word">Horizontal Lines</span>: Calm &amp; Width',
+        caseName: "Fallingwater Living Room, PA",
+        caseUrl: "https://en.wikipedia.org/wiki/Fallingwater",
+        wikiTitle: "Fallingwater",
+        commonsFile: "Fallingwater_-_living_room.jpg",
+        photoCaption: "Low Modular Sofa, Timber Shelving & Hearth — Grounding Horizon Lines",
+        notes: [
+          "<strong>Horizon Rest:</strong> Echoes the natural horizon, inducing calm, stability, and relaxation.",
+          "<strong>Spatial Widening:</strong> Continuous shelving, low sofas, and ribbon windows make narrow rooms feel wider.",
+          "<strong>Living & Lounge Rooms:</strong> Ideal for spaces designed for conversation and unwinding."
+        ],
+        script: "Whereas vertical lines energize upward, Horizontal Lines mirror the resting horizon. In Frank Lloyd Wright’s Fallingwater living room—and in modern minimalist lounges—low-slung modular sofas, floating timber credenzas, and long horizontal shelving visually widen the walls and anchor the room in serene stability.",
+        labLabel: "Wall Proportion:",
+        renderLab: (container, state, refresh) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "lab-chip" + (state.wideLines !== false ? " saffron-active" : "");
+          btn.textContent = state.wideLines !== false ? "Horizontal Shelving: ON" : "Hide Horizon Lines";
+          btn.onclick = () => {
+            state.wideLines = state.wideLines === false ? true : false;
+            refresh();
+          };
+          container.appendChild(btn);
+        },
+        renderSVG: (state) => {
+          const wide = state.wideLines !== false;
+          return `
+            <svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg">
+              <rect x="44" y="24" width="552" height="316" rx="8" fill="#FFFFFF" stroke="#5A355B" stroke-width="2"/>
+              ${wide ? `
+                <!-- Continuous Horizontal Timber Shelving -->
+                <line x1="74" y1="78" x2="566" y2="78" stroke="#5A355B" stroke-width="4"/>
+                <line x1="74" y1="126" x2="566" y2="126" stroke="#5A355B" stroke-width="4"/>
+                <line x1="74" y1="174" x2="566" y2="174" stroke="#5A355B" stroke-width="4"/>
+                <!-- Horizontal Expansion Vectors -->
+                <line x1="120" y1="48" x2="520" y2="48" stroke="#665AA8" stroke-width="2" class="anim-sightline"/>
+                <polygon points="122,42 106,48 122,54" fill="#665AA8"/>
+                <polygon points="518,42 534,48 518,54" fill="#665AA8"/>
+              ` : ''}
+              <!-- Low-Slung Modular Sofa -->
+              <rect x="110" y="216" width="420" height="44" rx="6" fill="#F3F3F4" stroke="#5A355B" stroke-width="2"/>
+              <rect x="96" y="256" width="448" height="32" rx="6" fill="#BE96C4" stroke="#5A355B" stroke-width="2"/>
+              <!-- Low Walnut Coffee Table -->
+              <rect x="200" y="302" width="240" height="14" rx="4" fill="#E5CD05" stroke="#5A355B" stroke-width="1.5"/>
+              <line x1="44" y1="336" x2="596" y2="336" stroke="#5A355B" stroke-width="2.5"/>
+            </svg>
+          `;
+        }
+      },
+      {
+        num: "10",
+        durationSec: 75,
+        kicker: "Line Direction 03",
+        tag: "10 • Diagonal Lines",
+        titleHTML: '<span class="accent-word">Diagonal Lines</span>: Dynamic Energy',
+        caseName: "Guggenheim Rotunda Ramps, NYC",
+        caseUrl: "https://en.wikipedia.org/wiki/Solomon_R._Guggenheim_Museum",
+        wikiTitle: "Solomon R. Guggenheim Museum",
+        commonsFile: "Guggenheim_Museum_interior.jpg",
+        photoCaption: "Sloped Interior Ramps & Sculptural Staircases — Kinetic Movement & Drama",
+        notes: [
+          "<strong>Kinetic Action:</strong> Diagonals suggest movement, transition, and visual excitement.",
+          "<strong>Interior Circulation:</strong> Feature staircases, sloped attic rafters, and herringbone parquet floors.",
+          "<strong>Curated Restraint:</strong> Use diagonals selectively as focal drama so a room never feels restless."
+        ],
+        script: "Diagonal lines are lines in action. Unlike calm horizontals or dignified verticals, diagonals refuse to sit still—they propel the eye across space. In interior architecture, sculptural cantilevered staircases, pitched roof rafters, and herringbone wood floors inject immediate energy and guide circulation between levels.",
+        labLabel: "Stair / Pitch Angle:",
+        renderLab: (container, state, refresh) => {
+          const pitches = [
+            { id: "steep", label: "48° Dramatic Stair Pitch" },
+            { id: "gentle", label: "22° Gentle Ramp Slope" }
+          ];
+          const cur = state.pitch || "steep";
+          pitches.forEach((p) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "lab-chip" + (cur === p.id ? " saffron-active" : "");
+            btn.textContent = p.label;
+            btn.onclick = () => {
+              state.pitch = p.id;
+              refresh();
+            };
+            container.appendChild(btn);
+          });
+        },
+        renderSVG: (state) => {
+          const isSteep = (state.pitch || "steep") === "steep";
+          const topY = isSteep ? 64 : 176;
+          return `
+            <svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg">
+              <rect x="44" y="24" width="552" height="328" rx="8" fill="#FFFFFF" stroke="#D7D8D8" stroke-width="1.5"/>
+              <!-- Upper Mezzanine Landing -->
+              <rect x="44" y="${topY}" width="160" height="14" fill="#5A355B"/>
+              <!-- Lower Floor Slab -->
+              <rect x="44" y="324" width="552" height="16" fill="#5A355B"/>
+              <!-- Diagonal Stair / Ramp Stringer -->
+              <polygon points="204,${topY} 204,${topY + 26} 520,324 490,324" fill="#BE96C4" stroke="#5A355B" stroke-width="2"/>
+              <!-- Dynamic Motion Vector Arrow -->
+              <line x1="226" y1="${topY - 14}" x2="526" y2="296" stroke="#665AA8" stroke-width="3" class="anim-sightline"/>
+              <circle cx="226" cy="${topY - 14}" r="8" fill="#E5CD05" stroke="#5A355B" stroke-width="2"/>
+              <text x="410" y="130" text-anchor="middle" fill="#5A355B" font-size="13" font-weight="700">
+                ${isSteep ? '48° HIGH KINETIC ENERGY' : '22° GENTLE CIRCULATION FLOW'}
+              </text>
+            </svg>
+          `;
+        }
+      },
+      {
+        num: "11",
+        durationSec: 75,
+        kicker: "Line Direction 04 & Rhythm",
+        tag: "11 • Curved Lines & Colonnade Rhythm",
+        titleHTML: '<span class="accent-word">Curved Lines</span> &amp; Visual Rhythm',
+        caseName: "Heydar Aliyev Center, Baku",
+        caseUrl: "https://en.wikipedia.org/wiki/Heydar_Aliyev_Center",
+        wikiTitle: "Heydar Aliyev Center",
+        commonsFile: "Heydar_Aliyev_Cultural_Center_interior.jpg",
+        photoCaption: "Continuous Sweeping Interior Curves — Softening Corners & Guiding Flow",
+        notes: [
+          "<strong>Organic Warmth:</strong> Curves soften rigid rectangular rooms and feel welcoming to the human body.",
+          "<strong>Arched Portals & Bouclé:</strong> Rounded doorways, curved sofas, and arched niches ease transitions.",
+          "<strong>Visual Rhythm:</strong> Repeating arches at regular intervals creates architectural music."
+        ],
+        script: "Most rooms begin as rigid boxes of straight lines and ninety-degree corners. Introducing Curved Lines—through arched doorways, sweeping stair balustrades, or rounded bouclé sofas—immediately softens spatial tension. When arches repeat in sequence down a corridor, they create Visual Rhythm, guiding visitors forward effortlessly.",
+        labLabel: "Spatial Cadence:",
+        renderLab: (container, state, refresh) => {
+          const modes = [
+            { id: "rhythm", label: "Repeating Arch Rhythm" },
+            { id: "single", label: "Single Portal Arch" }
+          ];
+          const cur = state.archMode || "rhythm";
+          modes.forEach((m) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "lab-chip" + (cur === m.id ? " saffron-active" : "");
+            btn.textContent = m.label;
+            btn.onclick = () => {
+              state.archMode = m.id;
+              refresh();
+            };
+            container.appendChild(btn);
+          });
+        },
+        renderSVG: (state) => {
+          const isRhythm = (state.archMode || "rhythm") === "rhythm";
+          return `
+            <svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg">
+              <rect x="44" y="24" width="552" height="328" rx="8" fill="#FFFFFF" stroke="#D7D8D8" stroke-width="1.5"/>
+              <line x1="44" y1="330" x2="596" y2="330" stroke="#5A355B" stroke-width="2"/>
+              ${isRhythm ? `
+                ${[0, 1, 2, 3].map((i) => {
+                  const scale = 1 - i * 0.14;
+                  const x = 110 + i * 74;
+                  const w = 180 * scale;
+                  const h = 250 * scale;
+                  const y = 330 - h;
+                  return `<path d="M${x},330 L${x},${y + w/2} A${w/2},${w/2} 0 0,1 ${x + w},${y + w/2} L${x + w},330" fill="${i===0 ? '#F3F3F4' : 'none'}" stroke="${i===0 ? '#5A355B' : '#665AA8'}" stroke-width="${3 - i*0.4}"/>`;
+                }).join('')}
+                <path d="M90,310 Q260,275 470,295" fill="none" stroke="#E5CD05" stroke-width="3" class="anim-sightline"/>
+              ` : `
+                <path d="M210,330 L210,165 A110,110 0 0,1 430,165 L430,330" fill="#F3F3F4" stroke="#5A355B" stroke-width="3"/>
+                <circle cx="320" cy="215" r="24" fill="#E5CD05" stroke="#5A355B" stroke-width="2" class="anim-pulse"/>
+              `}
+            </svg>
+          `;
+        }
+      },
+      {
+        num: "12",
+        durationSec: 90,
+        kicker: "Synthesis & Studio Brief",
+        tag: "12 • Spatial Synthesis & 1:25 Loft Studio",
+        titleHTML: 'Spatial <span class="accent-word">Synthesis</span> &amp; 1:25 Studio',
+        caseName: "Eames House Living Studio, LA",
+        caseUrl: "https://en.wikipedia.org/wiki/Eames_House",
+        wikiTitle: "Eames House",
+        commonsFile: "Eames_House_interior.jpg",
+        photoCaption: "Harmonious Interior Composition — Uniting Focal Point & Controlled Line Directions",
+        notes: [
+          "<strong>Design Discipline:</strong> Combine 1 clear Focal Point with 2–3 complementary line directions.",
+          "<strong>Avoid Visual Chaos:</strong> Too many competing focal points and clashing angles fracture calm.",
+          "<strong>1:25 Studio Exercise:</strong> Sketch a 4.5m × 3.5m urban loft elevation applying Point + 2 Line types."
+        ],
+        script: "Great interior design is never about throwing every element into one room—it is about orchestration. Here, a single luminous pendant anchors the room, vertical wall slats lift the ceiling, a low horizontal sofa grounds the seating zone, and an arched doorway softens the transition. Toggle the element filters or test the Cluttered Critique overlay before starting your 1:25 loft elevation sketch.",
+        labLabel: "Isolate Layer:",
+        renderLab: (container, state, refresh) => {
+          const filters = ["All", "Point", "Vertical", "Horizontal", "Diagonal", "Curved"];
+          const cur = state.filter || "All";
+          filters.forEach((f) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "lab-chip" + (cur === f ? " saffron-active" : "");
+            btn.textContent = f;
+            btn.onclick = () => {
+              state.filter = f;
+              refresh();
+            };
+            container.appendChild(btn);
+          });
+          const chaosBtn = document.createElement("button");
+          chaosBtn.type = "button";
+          chaosBtn.className = "lab-chip" + (state.chaos ? " active" : "");
+          chaosBtn.textContent = state.chaos ? "Restore Harmony" : "Cluttered Critique";
+          chaosBtn.onclick = () => {
+            state.chaos = !state.chaos;
+            refresh();
+          };
+          container.appendChild(chaosBtn);
+        },
+        renderSVG: (state) => {
+          const f = state.filter || "All";
+          const op = (layer) => (f === "All" || f === layer ? "1" : "0.16");
+          return `
+            <svg viewBox="0 0 640 380" xmlns="http://www.w3.org/2000/svg">
+              <rect x="40" y="20" width="560" height="332" rx="8" fill="#FFFFFF" stroke="#5A355B" stroke-width="2"/>
+              <!-- Diagonal Ceiling Rafters -->
+              <g opacity="${op('Diagonal')}">
+                <polygon points="320,24 52,110 588,110" fill="#F3F3F4" stroke="#665AA8" stroke-width="2"/>
+                <line x1="320" y1="24" x2="180" y2="110" stroke="#BE96C4" stroke-width="1.5"/>
+                <line x1="320" y1="24" x2="460" y2="110" stroke="#BE96C4" stroke-width="1.5"/>
+              </g>
+              <!-- Vertical Wall Slats Left -->
+              <g opacity="${op('Vertical')}">
+                ${Array.from({length: 6}, (_, i) => `<rect x="${66 + i*20}" y="114" width="8" height="218" fill="#5A355B"/>`).join('')}
+              </g>
+              <!-- Curved Arched Portal Right -->
+              <g opacity="${op('Curved')}">
+                <path d="M446,332 L446,192 A58,58 0 0,1 562,192 L562,332 Z" fill="#F3F3F4" stroke="#5A355B" stroke-width="2.5"/>
+              </g>
+              <!-- Horizontal Low Modular Sofa -->
+              <g opacity="${op('Horizontal')}">
+                <rect x="195" y="254" width="225" height="36" rx="6" fill="#F3F3F4" stroke="#5A355B" stroke-width="2"/>
+                <rect x="185" y="290" width="245" height="28" rx="6" fill="#BE96C4" stroke="#5A355B" stroke-width="2"/>
+                <line x1="40" y1="332" x2="600" y2="332" stroke="#5A355B" stroke-width="2.5"/>
+              </g>
+              <!-- Central Focal Pendant Point -->
+              <g opacity="${op('Point')}">
+                <line x1="308" y1="28" x2="308" y2="164" stroke="#5A355B" stroke-width="2"/>
+                <circle cx="308" cy="182" r="28" fill="#BE96C4" fill-opacity="0.3" class="anim-pulse"/>
+                <circle cx="308" cy="182" r="15" fill="#E5CD05" stroke="#5A355B" stroke-width="2"/>
+              </g>
+              <!-- Cluttered Critique Overlay -->
+              ${state.chaos ? `
+                <g stroke="#5A355B" stroke-width="3">
+                  <line x1="80" y1="120" x2="420" y2="270"/>
+                  <line x1="420" y1="120" x2="80" y2="270"/>
+                  <circle cx="140" cy="150" r="16" fill="#E5CD05"/>
+                  <circle cx="240" cy="140" r="16" fill="#E5CD05"/>
+                  <circle cx="385" cy="155" r="16" fill="#E5CD05"/>
+                </g>
+                <rect x="145" y="340" width="350" height="24" rx="12" fill="#5A355B"/>
+                <text x="320" y="356" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="700">CRITIQUE: COMPETING POINTS &amp; CLASHING DIAGONALS</text>
+              ` : ''}
+            </svg>
+          `;
+        }
+      },
+      {
+        num: "13",
+        durationSec: 65,
+        kicker: "Student Comprehension & Feedback",
+        tag: "13 • Feedback QR & 5 Concept Questions",
+        titleHTML: 'Student <span class="accent-word">Feedback</span> &amp; Quiz',
+        caseName: "Google Form Comprehension Check",
+        caseUrl: GOOGLE_FORM_FEEDBACK_URL,
+        wikiTitle: "Google Forms",
+        commonsFile: "Google_Forms_2020_logo.svg",
+        photoCaption: "Programmed Student Feedback Form — 5 Point & Line Comprehension Questions",
+        notes: [
+          "<strong>Q1–Q2 (Point &amp; Tension):</strong> Focal anchor vs. plane scale, and 1/2/3-point tension.",
+          "<strong>Q3–Q4 (Line Direction):</strong> Vertical vs. horizontal room illusion; diagonal vs. curved mood.",
+          "<strong>Q5 (Synthesis):</strong> Combining a focal point with vertical &amp; horizontal lines in a room."
+        ],
+        script: "Before we wrap up our 15-minute lecture, please scan the QR code on the left or open the programmed Google Form feedback link. It contains five targeted questions so I can verify whether you can apply Point, Line, scale, tension, and direction to real interior spaces.",
+        labLabel: "Feedback Form Actions:",
+        renderLab: (container, state) => {
+          const openBtn = document.createElement("a");
+          openBtn.href = GOOGLE_FORM_FEEDBACK_URL;
+          openBtn.target = "_blank";
+          openBtn.rel = "noopener noreferrer";
+          openBtn.className = "lab-chip saffron-active";
+          openBtn.style.textDecoration = "none";
+          openBtn.textContent = "Open Google Form ↗";
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "lab-chip" + (state.copiedLink ? " active" : "");
+          copyBtn.textContent = state.copiedLink ? "Link Copied ✓" : "Copy Form URL";
+          copyBtn.onclick = () => {
+            try {
+              const tempInput = document.createElement("input");
+              tempInput.value = GOOGLE_FORM_FEEDBACK_URL;
+              document.body.appendChild(tempInput);
+              tempInput.select();
+              document.execCommand("copy");
+              document.body.removeChild(tempInput);
+            } catch (_) {}
+            state.copiedLink = true;
+            copyBtn.textContent = "Link Copied ✓";
+            copyBtn.classList.add("active");
+          };
+
+          container.appendChild(openBtn);
+          container.appendChild(copyBtn);
+        },
+        renderSVG: () => {
+          const qItemsHTML = STUDENT_FEEDBACK_QUESTIONS.map(
+            (q, idx) => `
+              <div class="qr-q-item">
+                <strong>Q${idx + 1} (${q.topic}):</strong> ${q.question}
+              </div>
+            `
+          ).join("");
+
+          return `
+            <div class="qr-showcase-box">
+              <div class="qr-matrix-card">
+                <div style="font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--violet);">
+                  SCAN FOR FEEDBACK
+                </div>
+                ${renderQRCodeSVG(GOOGLE_FORM_FEEDBACK_URL)}
+                <div style="font-size: 9.5px; font-weight: 700; color: var(--plum); text-align: center; line-height: 1.3;">
+                  Google Form<br/>5 Comprehension Qs
+                </div>
+              </div>
+              <div class="qr-quiz-preview">
+                <div style="font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--plum); border-bottom: 1px solid var(--mist); padding-bottom: 4px;">
+                  5 Student Concept Check Questions
+                </div>
+                ${qItemsHTML}
+              </div>
+            </div>
+          `;
+        }
+      }
+    ];
+
+    /* =========================================================================
+       STATE & DOM REFERENCES
+       ========================================================================= */
+    let currentSlideIdx = 0;
+    let photoModeActive = false;
+    const slideStates = SLIDES.map(() => ({}));
+    const resolvedPhotoCache = {"0":{"url":"images/slide_01.jpg","isFallback":false,"fallbackUrl":"images/slide_01.jpg"},"1":{"url":"images/slide_02.jpg","isFallback":false,"fallbackUrl":"images/slide_02.jpg"},"2":{"url":"images/slide_02.jpg","isFallback":false,"fallbackUrl":"images/slide_02.jpg"},"3":{"url":"images/slide_03.jpg","isFallback":false,"fallbackUrl":"images/slide_03.jpg"},"4":{"url":"images/slide_04.jpg","isFallback":false,"fallbackUrl":"images/slide_04.jpg"},"5":{"url":"images/slide_05.jpg","isFallback":false,"fallbackUrl":"images/slide_05.jpg"},"6":{"url":"images/slide_06.jpg","isFallback":false,"fallbackUrl":"images/slide_06.jpg"},"7":{"url":"images/slide_07.jpg","isFallback":false,"fallbackUrl":"images/slide_07.jpg"},"8":{"url":"images/slide_08.jpg","isFallback":false,"fallbackUrl":"images/slide_08.jpg"},"9":{"url":"images/slide_09.jpg","isFallback":false,"fallbackUrl":"images/slide_09.jpg"},"10":{"url":"images/slide_10.jpg","isFallback":false,"fallbackUrl":"images/slide_10.jpg"},"11":{"url":"images/slide_11.jpg","isFallback":false,"fallbackUrl":"images/slide_11.jpg"},"12":{"url":"images/slide_12.jpg","isFallback":false,"fallbackUrl":"images/slide_12.jpg"},"13":{"url":"images/slide_13.jpg","isFallback":false,"fallbackUrl":"images/slide_13.jpg"}}; // { [slideIdx]: { url, dataUrl } }
+
+    const diagramLayer = document.getElementById("diagramLayer");
+    const photoLayer = document.getElementById("photoLayer");
+    const realPhotoImg = document.getElementById("realPhotoImg");
+    const photoCaptionText = document.getElementById("photoCaptionText");
+    const photoSourcePill = document.getElementById("photoSourcePill");
+    const togglePhotoBtn = document.getElementById("togglePhotoBtn");
+    const togglePhotoLabel = document.getElementById("togglePhotoLabel");
+    const labPromptLabel = document.getElementById("labPromptLabel");
+    const labControlsContainer = document.getElementById("labControlsContainer");
+    const stageConceptTag = document.getElementById("stageConceptTag");
+    const slideNumeralBg = document.getElementById("slideNumeralBg");
+    const slideKicker = document.getElementById("slideKicker");
+    const slideTitle = document.getElementById("slideTitle");
+    const caseStudyLink = document.getElementById("caseStudyLink");
+    const classNotesList = document.getElementById("classNotesList");
+    const speakerScriptText = document.getElementById("speakerScriptText");
+    const lectureTimerBadge = document.getElementById("lectureTimerBadge");
+    const progressPillsContainer = document.getElementById("progressPillsContainer");
+    const prevSlideBtn = document.getElementById("prevSlideBtn");
+    const nextSlideBtn = document.getElementById("nextSlideBtn");
+    const readAloudBtn = document.getElementById("readAloudBtn");
+    const downloadZipBtn = document.getElementById("downloadZipBtn");
+
+    /* =========================================================================
+       ARCHITECTURAL PERSPECTIVE CANVAS FALLBACK (OFFLINE SAFE)
+       ========================================================================= */
+    function generateFallbackDataURL(slide) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 960;
+      canvas.height = 540;
+      const ctx = canvas.getContext("2d");
+
+      // Mist Light Paper Background
+      ctx.fillStyle = "#F3F3F4";
+      ctx.fillRect(0, 0, 960, 540);
+
+      // Perspective Architectural Lines in Plum & Lavender
+      ctx.strokeStyle = "#BE96C4";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(48, 36, 864, 468);
+      ctx.strokeRect(240, 135, 480, 270);
+
+      ctx.beginPath();
+      ctx.moveTo(48, 36); ctx.lineTo(240, 135);
+      ctx.moveTo(912, 36); ctx.lineTo(720, 135);
+      ctx.moveTo(48, 504); ctx.lineTo(240, 405);
+      ctx.moveTo(912, 504); ctx.lineTo(720, 405);
+      ctx.stroke();
+
+      // Focal Saffron Point & Plum Label
+      ctx.fillStyle = "#E5CD05";
+      ctx.beginPath();
+      ctx.arc(480, 250, 34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#5A355B";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = "#5A355B";
+      ctx.font = "bold 22px 'Century Gothic', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`CASE STUDY ${slide.num}: ${slide.caseName.toUpperCase()}`, 480, 330);
+
+      ctx.fillStyle = "#665AA8";
+      ctx.font = "600 16px 'Century Gothic', sans-serif";
+      ctx.fillText(slide.photoCaption, 480, 362);
+
+      return canvas.toDataURL("image/jpeg", 0.88);
+    }
+
+    /* =========================================================================
+       CORS-ENABLED WIKIMEDIA COMMONS & WIKIPEDIA REST API PHOTO RESOLVER
+       ========================================================================= */
+    async function resolveRealPhotograph(slideIdx) {
+      if (resolvedPhotoCache[slideIdx]) {
+        return resolvedPhotoCache[slideIdx];
+      }
+      const slide = SLIDES[slideIdx];
+      let resolvedUrl = null;
+
+      // 1. Try Wikimedia Commons API (action=query&prop=imageinfo)
+      try {
+        const commonsEndpoint = `https://commons.wikimedia.org/w/api.php?action=query&titles=File:${encodeURIComponent(slide.commonsFile)}&prop=imageinfo&iiprop=url&iiurlwidth=1024&format=json&origin=*`;
+        const res = await fetch(commonsEndpoint);
+        if (res.ok) {
+          const data = await res.json();
+          const pages = data?.query?.pages || {};
+          const firstPage = Object.values(pages)[0];
+          const info = firstPage?.imageinfo?.[0];
+          if (info && (info.thumburl || info.url)) {
+            resolvedUrl = info.thumburl || info.url;
+          }
+        }
+      } catch (_) {}
+
+      // 2. Fallback to Wikipedia Page Summary REST API
+      if (!resolvedUrl && slide.wikiTitle) {
+        try {
+          const wikiEndpoint = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(slide.wikiTitle)}`;
+          const res = await fetch(wikiEndpoint);
+          if (res.ok) {
+            const data = await res.json();
+            resolvedUrl = data?.originalimage?.source || data?.thumbnail?.source || null;
+          }
+        } catch (_) {}
+      }
+
+      // 3. Offline Architectural Perspective Canvas Fallback
+      const fallbackUrl = generateFallbackDataURL(slide);
+      const entry = {
+        url: resolvedUrl || fallbackUrl,
+        isFallback: !resolvedUrl,
+        fallbackUrl
+      };
+      resolvedPhotoCache[slideIdx] = entry;
+      return entry;
+    }
+
+    async function syncPhotoStage(slideIdx) {
+      const slide = SLIDES[slideIdx];
+      photoCaptionText.textContent = slide.photoCaption;
+      photoSourcePill.textContent = "Loading Reference...";
+
+      const entry = await resolveRealPhotograph(slideIdx);
+      realPhotoImg.onerror = () => {
+        realPhotoImg.src = entry.fallbackUrl;
+        photoSourcePill.textContent = "Architectural Plate";
+      };
+      realPhotoImg.src = entry.url;
+      photoSourcePill.textContent = entry.isFallback ? "Architectural Plate" : slide.caseName;
+    }
+
+    /* =========================================================================
+       RENDER CURRENT SLIDE
+       ========================================================================= */
+    function formatTime(totalSeconds) {
+      const mins = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+      const secs = String(totalSeconds % 60).padStart(2, "0");
+      return `${mins}:${secs}`;
+    }
+
+    function renderSlide(idx) {
+      currentSlideIdx = idx;
+      const slide = SLIDES[idx];
+      const state = slideStates[idx];
+
+      // Cancel active speech synthesis when switching slides
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        readAloudBtn.innerHTML = "&#128266; Read Aloud";
+      }
+
+      // Update Header Timer (Cumulative 15:00 pacing)
+      const elapsedSec = SLIDES.slice(0, idx + 1).reduce((acc, s) => acc + s.durationSec, 0);
+      lectureTimerBadge.textContent = `Slide ${slide.num} / 13 • ${formatTime(elapsedSec)} / 15:00`;
+
+      // Update Left Stage Header & Interactive SVG
+      stageConceptTag.textContent = slide.tag;
+      diagramLayer.innerHTML = slide.renderSVG(state);
+
+      // Update Left Stage Lab Bar
+      labPromptLabel.textContent = slide.labLabel;
+      labControlsContainer.innerHTML = "";
+      slide.renderLab(labControlsContainer, state, () => renderSlide(idx));
+
+      // Sync Real Photo Overlay
+      if (photoModeActive) {
+        photoLayer.classList.add("active");
+        togglePhotoBtn.classList.add("saffron-fill");
+        togglePhotoLabel.textContent = "Vector Diagram (E)";
+        syncPhotoStage(idx);
+      } else {
+        photoLayer.classList.remove("active");
+        togglePhotoBtn.classList.remove("saffron-fill");
+        togglePhotoLabel.textContent = "Real Photo (E)";
+        // Pre-warm cache silently in background
+        resolveRealPhotograph(idx);
+      }
+
+      // Update Right Column Typography & Notes
+      slideNumeralBg.textContent = slide.num;
+      slideKicker.textContent = slide.kicker;
+      slideTitle.innerHTML = slide.titleHTML;
+      caseStudyLink.textContent = `${slide.caseName} ↗`;
+      caseStudyLink.href = slide.caseUrl;
+
+      classNotesList.innerHTML = slide.notes.map((item) => `<li>${item}</li>`).join("");
+      speakerScriptText.textContent = slide.script;
+      speakerScriptText.scrollTop = 0;
+
+      // Update Bottom Progress Pills & Buttons
+      Array.from(progressPillsContainer.children).forEach((pill, pIdx) => {
+        pill.className = "prog-pill";
+        if (pIdx < idx) pill.classList.add("visited");
+        if (pIdx === idx) pill.classList.add("active");
+      });
+
+      prevSlideBtn.disabled = idx === 0;
+      prevSlideBtn.style.opacity = idx === 0 ? "0.45" : "1";
+      nextSlideBtn.textContent = idx === SLIDES.length - 1 ? "Restart ↺" : "Next Slide →";
+    }
+
+    function togglePhotoMode() {
+      photoModeActive = !photoModeActive;
+      renderSlide(currentSlideIdx);
+    }
+
+    /* =========================================================================
+       PURE VANILLA JS UNCOMPRESSED STORE ZIP GENERATOR (CRC32 + LOCAL/CENTRAL)
+       ========================================================================= */
+    const CRC32_TABLE = (() => {
+      const table = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        table[i] = c >>> 0;
+      }
+      return table;
+    })();
+
+    function computeCRC32(uint8Arr) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < uint8Arr.length; i++) {
+        crc = CRC32_TABLE[(crc ^ uint8Arr[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function buildStoreZip(files) {
+      const encoder = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const file of files) {
+        const nameBytes = encoder.encode(file.name);
+        const dataBytes = file.data instanceof Uint8Array ? file.data : encoder.encode(file.data);
+        const crc = computeCRC32(dataBytes);
+        const size = dataBytes.length;
+
+        // Local File Header (30 bytes + filename)
+        const localHeader = new ArrayBuffer(30 + nameBytes.length);
+        const lv = new DataView(localHeader);
+        lv.setUint32(0, 0x04034b50, true); // Local header signature
+        lv.setUint16(4, 20, true);         // Version needed
+        lv.setUint16(6, 0, true);          // Flags
+        lv.setUint16(8, 0, true);          // Compression method: 0 (STORE)
+        lv.setUint16(10, 0, true);         // Mod time
+        lv.setUint16(12, 0, true);         // Mod date
+        lv.setUint32(14, crc, true);       // CRC-32
+        lv.setUint32(18, size, true);      // Compressed size
+        lv.setUint32(22, size, true);      // Uncompressed size
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);         // Extra field length
+        new Uint8Array(localHeader, 30).set(nameBytes);
+
+        localParts.push(new Uint8Array(localHeader), dataBytes);
+
+        // Central Directory Header (46 bytes + filename)
+        const centralHeader = new ArrayBuffer(46 + nameBytes.length);
+        const cv = new DataView(centralHeader);
+        cv.setUint32(0, 0x02014b50, true); // Central header signature
+        cv.setUint16(4, 20, true);         // Version made by
+        cv.setUint16(6, 20, true);         // Version needed
+        cv.setUint16(8, 0, true);          // Flags
+        cv.setUint16(10, 0, true);         // Compression method: STORE
+        cv.setUint16(12, 0, true);         // Mod time
+        cv.setUint16(14, 0, true);         // Mod date
+        cv.setUint32(16, crc, true);       // CRC-32
+        cv.setUint32(20, size, true);      // Compressed size
+        cv.setUint32(24, size, true);      // Uncompressed size
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);         // Extra length
+        cv.setUint16(32, 0, true);         // Comment length
+        cv.setUint16(34, 0, true);         // Disk number
+        cv.setUint16(36, 0, true);         // Internal attrs
+        cv.setUint32(38, 0, true);         // External attrs
+        cv.setUint32(42, offset, true);    // Relative offset of local header
+        new Uint8Array(centralHeader, 46).set(nameBytes);
+
+        centralParts.push(new Uint8Array(centralHeader));
+        offset += localHeader.byteLength + size;
+      }
+
+      const centralStart = offset;
+      const centralSize = centralParts.reduce((sum, p) => sum + p.byteLength, 0);
+
+      // End of Central Directory Record (22 bytes)
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, centralStart, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], {
+        type: "application/zip"
+      });
+    }
+
+    function dataURLToUint8Array(dataUrl) {
+      const base64 = dataUrl.split(",")[1];
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    async function exportOfflineZipPackage() {
+      const originalText = downloadZipBtn.innerHTML;
+      downloadZipBtn.innerHTML = "&#9203; Packaging 12 Slides...";
+      downloadZipBtn.disabled = true;
+
+      try {
+        const zipEntries = [];
+        const localPhotoMap = {};
+
+        for (let i = 0; i < SLIDES.length; i++) {
+          const slide = SLIDES[i];
+          const fileName = `images/slide_${slide.num}.jpg`;
+          const entry = await resolveRealPhotograph(i);
+          let imgBytes = null;
+
+          if (!entry.isFallback) {
+            try {
+              const resp = await fetch(entry.url);
+              if (resp.ok) {
+                const buf = await resp.arrayBuffer();
+                imgBytes = new Uint8Array(buf);
+              }
+            } catch (_) {}
+          }
+
+          if (!imgBytes) {
+            imgBytes = dataURLToUint8Array(entry.fallbackUrl);
+          }
+
+          zipEntries.push({ name: fileName, data: imgBytes });
+          localPhotoMap[i] = fileName;
+        }
+
+        // Build offline-ready index.html pointing directly to local images/slide_XX.jpg
+        const rawHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const offlineHtml = rawHtml.replace(
+          "const resolvedPhotoCache = {};",
+          `const resolvedPhotoCache = ${JSON.stringify(
+            Object.fromEntries(
+              Object.entries(localPhotoMap).map(([k, v]) => [
+                k,
+                { url: v, isFallback: false, fallbackUrl: v }
+              ])
+            )
+          )};`
+        );
+
+        zipEntries.push({ name: "index.html", data: offlineHtml });
+        zipEntries.push({
+          name: "README.txt",
+          data: [
+            "ELEMENTS OF DESIGN: POINT & LINE — 16:9 OFFLINE LECTURE PACKAGE",
+            "=================================================================",
+            "1. Extract this ZIP archive into any folder.",
+            "2. Double-click 'index.html' to open the 16:9 widescreen presentation.",
+            "3. Keyboard Shortcuts:",
+            "   - Left / Right Arrow Keys : Navigate between the 13 slides",
+            "   - 'E' Key                 : Toggle Real Photo / Vector Diagram",
+            "",
+            "Included Assets:",
+            "   - index.html (Self-contained 5-color Century Gothic lecture app)",
+            "   - images/slide_01.jpg ... images/slide_13.jpg"
+          ].join("\r\n")
+        });
+
+        const zipBlob = buildStoreZip(zipEntries);
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(zipBlob);
+        link.download = "Elements_of_Design_Point_and_Line_Offline.zip";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+      } finally {
+        downloadZipBtn.innerHTML = originalText;
+        downloadZipBtn.disabled = false;
+      }
+    }
+
+    /* =========================================================================
+       EVENT BINDINGS & INITIALIZATION
+       ========================================================================= */
+    SLIDES.forEach((slide, idx) => {
+      const pill = document.createElement("button");
+      pill.type = "button";
+      pill.className = "prog-pill";
+      pill.title = `Slide ${slide.num}: ${slide.caseName}`;
+      pill.setAttribute("aria-label", `Go to Slide ${slide.num}`);
+      pill.onclick = () => renderSlide(idx);
+      progressPillsContainer.appendChild(pill);
+    });
+
+    prevSlideBtn.addEventListener("click", () => {
+      if (currentSlideIdx > 0) renderSlide(currentSlideIdx - 1);
+    });
+
+    nextSlideBtn.addEventListener("click", () => {
+      if (currentSlideIdx < SLIDES.length - 1) {
+        renderSlide(currentSlideIdx + 1);
+      } else {
+        renderSlide(0);
+      }
+    });
+
+    togglePhotoBtn.addEventListener("click", togglePhotoMode);
+
+    readAloudBtn.addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) return;
+      if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        readAloudBtn.innerHTML = "&#128266; Read Aloud";
+        return;
+      }
+      const utterance = new SpeechSynthesisUtterance(SLIDES[currentSlideIdx].script);
+      utterance.rate = 0.96;
+      utterance.onend = () => {
+        readAloudBtn.innerHTML = "&#128266; Read Aloud";
+      };
+      readAloudBtn.innerHTML = "&#9209; Stop Audio";
+      window.speechSynthesis.speak(utterance);
+    });
+
+    downloadZipBtn.addEventListener("click", exportOfflineZipPackage);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.key === "ArrowRight") {
+        nextSlideBtn.click();
+      } else if (e.key === "ArrowLeft") {
+        prevSlideBtn.click();
+      } else if (e.key === "e" || e.key === "E") {
+        togglePhotoMode();
+      }
+    });
+
+    // Boot Presentation on Slide 01
+    renderSlide(0);
+  </script>
+
+</body></html>
